@@ -1,0 +1,16 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "ua.lemberg.info"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "ua.lemberg.info"
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+}
