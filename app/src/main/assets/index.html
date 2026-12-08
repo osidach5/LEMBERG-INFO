@@ -29,7 +29,7 @@ async function fetchNewsFeed(feed){
  const entries=[...xml.querySelectorAll('item')].map(item=>({
   title:(item.querySelector('title')?.textContent||'').trim(),
   url:(item.querySelector('link')?.textContent||item.querySelector('guid')?.textContent||'').trim()
- })).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+ })).filter(item=>item.title&&/^https?:\/\//i.test(item.url));
  if(!entries.length)throw new Error(feed.name+' has no entries');
  if(feed.local){
   const local=entries.filter(item=>/львів|львівщин|львівськ|дрогобич|стрий|самбір|червоноград|шептицьк|золочів|яворів|борислав|трускавець|мостиськ|пустомит|кам’янка-бузьк/i.test(item.title));
