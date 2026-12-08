@@ -182,7 +182,20 @@ function showFunnyForecast(){
 }
 showFunnyForecast();setInterval(showFunnyForecast,120000);
 const lat=49.8397,lon=24.0297;const days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();}tick();setInterval(tick,function updateNewYearCountdown(){const now=new Date();let target=new Date(now.getFullYear()+1,0,1,0,0,0);if(now.getMonth()===0&&now.getDate()===1)target=new Date(now.getFullYear(),11,31,24,0,0);let seconds=Math.max(0,Math.floor((target-now)/1000));const days=Math.floor(seconds/86400);seconds%=86400;const hours=Math.floor(seconds/3600);seconds%=3600;const minutes=Math.floor(seconds/60);seconds%=60;$('nyDays').textContent=days;$('nyHours').textContent=String(hours).padStart(2,'0');$('nyMinutes').textContent=String(minutes).padStart(2,'0');$('nySeconds').textContent=String(seconds).padStart(2,'0');}updateNewYearCountdown();setInterval(updateNewYearCountdown,1000);250);
+function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();}tick();setInterval(tick,1000);
+function updateNewYearCountdown(){
+ const now=new Date();
+ const target=new Date(now.getFullYear()+1,0,1,0,0,0);
+ let seconds=Math.max(0,Math.floor((target-now)/1000));
+ const daysLeft=Math.floor(seconds/86400);seconds%=86400;
+ const hours=Math.floor(seconds/3600);seconds%=3600;
+ const minutes=Math.floor(seconds/60);seconds%=60;
+ $('nyDays').textContent=daysLeft;
+ $('nyHours').textContent=String(hours).padStart(2,'0');
+ $('nyMinutes').textContent=String(minutes).padStart(2,'0');
+ $('nySeconds').textContent=String(seconds).padStart(2,'0');
+}
+updateNewYearCountdown();setInterval(updateNewYearCountdown,1000);
 const fixedHolidays={
 '01-01':'Новий рік','01-22':'День Соборності України',
 '02-20':'День Героїв Небесної Сотні','03-08':'Міжнародний жіночий день',
