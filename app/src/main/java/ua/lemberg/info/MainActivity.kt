@@ -41,10 +41,10 @@ class MainActivity : Activity() {
     private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val alarm = NotificationChannel("lemberg_alerts", "Повітряна тривога та відбій", NotificationManager.IMPORTANCE_HIGH).apply {
+            val alarm = NotificationChannel("lemberg_alerts_v2", "Повітряна тривога та відбій", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Звукові сповіщення про тривогу та відбій у Львівській області"
                 enableVibration(true)
-                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
             }
             val reminder = NotificationChannel("lemberg_reminders", "Хвилина мовчання", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Щоденне нагадування о 09:00"
@@ -58,7 +58,7 @@ class MainActivity : Activity() {
     private fun postLocalNotification(title: String, body: String, kind: String) {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = if (kind == "silence") "lemberg_reminders" else "lemberg_alerts"
+        val channel = if (kind == "silence") "lemberg_reminders" else "lemberg_alerts_v2"
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channel)
         } else {
