@@ -125,6 +125,7 @@ function showFunnyForecast(){
  $('funnyForecastTime').textContent='Передбачення на '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 showFunnyForecast();setInterval(showFunnyForecast,120000);
+const lat=49.8397,lon=24.0297;const days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+' року';}tick();setInterval(tick,250);
 const fixedHolidays={
 '01-01':'Новий рік','01-22':'День Соборності України',
