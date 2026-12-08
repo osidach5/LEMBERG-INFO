@@ -192,7 +192,7 @@ function radioNativePlay(){if(window.AndroidPower&&AndroidPower.startRadio){Andr
 function radioNativePause(){if(window.AndroidPower&&AndroidPower.pauseRadio){AndroidPower.pauseRadio();$('nativeRadioStatus').textContent='Radio Relax на паузі.';}}
 function radioNativeStop(){if(window.AndroidPower&&AndroidPower.stopRadio){AndroidPower.stopRadio();$('nativeRadioStatus').textContent='Radio Relax зупинено.';}}
 if(window.AndroidPower){$('radioWebPlayer').style.display='none';$('nativeRadioControls').style.display='block';}const days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+' року';}tick();setInterval(tick,250);
+function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+' року';}tick();setInterval(tick,1000);
 const fixedHolidays={
 '01-01':'Новий рік','01-22':'День Соборності України',
 '02-20':'День Героїв Небесної Сотні','03-08':'Міжнародний жіночий день',
@@ -601,17 +601,9 @@ async function loadAlerts(){
 loadWeather();loadPower();loadAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);
 </script>
 <script>
-/* Незалежний годинник: працює навіть якщо інший скрипт сторінки завершився помилкою. */
+/* Оновлення сходу та заходу сонця окремо від основного годинника. */
 (function(){
- const $id=id=>document.getElementById(id);
- const dateEl=$id('date'),timeEl=$id('time'),sunEl=$id('sun');
- const zone='Europe/Kyiv';
- function updateClock(){
-  const now=new Date();
-  if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+' року';
-  if(timeEl)timeEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
- }
- updateClock();setInterval(updateClock,250);
+ const sunEl=document.getElementById('sun');
  async function updateSun(){
   if(!sunEl)return;
   try{
