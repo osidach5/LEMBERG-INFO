@@ -42,8 +42,8 @@ class MainActivity : Activity() {
                         requestMethod = "GET"
                         connectTimeout = 15000
                         readTimeout = 15000
-                        setRequestProperty("Accept", "application/json")
-                        setRequestProperty("User-Agent", "LEMBERG-INFO-Android")
+                        setRequestProperty("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36")
                     }
                     status = connection.responseCode
                     val stream = if (status in 200..299) connection.inputStream else connection.errorStream
