@@ -2,11 +2,18 @@ package ua.lemberg.info
 
 import android.app.Activity
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
+    private val networkExecutor = Executors.newSingleThreadExecutor()
+
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -14,14 +21,59 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.loadsImagesAutomatically = true
+        web.addJavascriptInterface(NativePowerBridge(web), "AndroidPower")
         web.webViewClient = WebViewClient()
         web.webChromeClient = WebChromeClient()
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
     }
+
+    inner class NativePowerBridge(private val web: WebView) {
+        @JavascriptInterface
+        fun fetchPower(url: String) {
+            networkExecutor.execute {
+                var status = 0
+                var body = ""
+                var connection: HttpURLConnection? = null
+                try {
+                    val parsed = URL(url)
+                    require(parsed.protocol == "https" && parsed.host == "api.loe.lviv.ua" &&
+                        parsed.path == "/api/menus") { "Недозволена адреса запиту" }
+                    connection = (parsed.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 15000
+                        readTimeout = 15000
+                        setRequestProperty("Accept", "application/json")
+                        setRequestProperty("User-Agent", "LEMBERG-INFO-Android")
+                    }
+                    status = connection.responseCode
+                    val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                    body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                } catch (e: Exception) {
+                    body = e.message ?: "Помилка мережевого запиту"
+                } finally {
+                    connection?.disconnect()
+                }
+                val resultStatus = status
+                val resultBody = body
+                runOnUiThread {
+                    web.evaluateJavascript(
+                        "window.onNativePowerResponse && window.onNativePowerResponse($resultStatus, ${JSONObject.quote(resultBody)})",
+                        null
+                    )
+                }
+            }
+        }
+    }
+
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
         val web = (window.decorView.findViewById(android.R.id.content) as? android.view.ViewGroup)?.getChildAt(0) as? WebView
         if (web?.canGoBack() == true) web.goBack() else super.onBackPressed()
+    }
+
+    override fun onDestroy() {
+        networkExecutor.shutdownNow()
+        super.onDestroy()
     }
 }
