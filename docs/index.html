@@ -74,6 +74,70 @@
  .grid { gap: 18px; }
 }
 </style>
+
+<style>
+/* Збільшений шрифт для читабельності на телефоні, Windows та Safari */
+body { font-size: 16px; }
+.date { font-size: clamp(14px,3.6vw,18px); }
+.history-day-title { font-size: 13px; }
+.history-day-content { font-size: 13px; line-height: 1.5; }
+.history-day-year { font-size: inherit; }
+.history-day-source { font-size: 10px; }
+.bible-quote { font-size: 16px; line-height: 1.55; padding: 11px 14px; }
+.bible-quote cite { font-size: 12px; }
+.holiday { font-size: 10px; line-height: 1.5; }
+.tomorrow-holiday-content { font-size: 15px; line-height: 1.6; }
+.sun { font-size: 11px; }
+.weather .desc, .desc { font-size: 14px; }
+.outfit { font-size: 11px; line-height: 1.5; }
+.radio-title { font-size: 19px; }
+.forecast-time { font-size: 11px; }
+.forecast-joke { font-size: 16px; line-height: 1.55; }
+.forecast-note { font-size: 10px; }
+.status .big { font-size: 20px; }
+.small { font-size: 11px; line-height: 1.5; }
+.metric b { font-size: 17px; }
+.legend { font-size: 11px; }
+.day-title { font-size: 12px; }
+.power-graph-wrap .schedule-note, .schedule-note { font-size: 10px; line-height: 1.5; }
+.ticks { font-size: 9px; }
+.legend-dots { font-size: 10px; }
+.section { font-size: 12px; letter-spacing: .5px; line-height: 1.4; }
+.btn { font-size: 12px; padding: 11px 14px; }
+input { font-size: 13px; }
+.foot { font-size: 10px; }
+.losses-label { font-size: 9px; }
+.losses-item { font-size: 11px; }
+.losses-item:before { font-size: 7px; }
+.losses-updated { font-size: 9px; }
+.countdown-sub { font-size: 11px; }
+.countdown-label { font-size: 10px; }
+.net-label { font-size: 11px; }
+.net-value { font-size: 15px; }
+.net-hint { font-size: 12px; }
+.net-refresh { font-size: 12px; }
+.region-alerts-meta { font-size: 12px; }
+.region-alerts-summary { font-size: 14px; }
+.region-alert-name { font-size: 14px; }
+.region-alert-state { font-size: 11px; }
+.region-alert-error { font-size: 14px; }
+.region-alert-legend { font-size: 12px; }
+.cute-gallery-caption { font-size: 12px; }
+@media (min-width: 900px) {
+ .date { font-size: 22px; }
+ .history-day-title { font-size: 15px; }
+ .history-day-content { font-size: 16px; }
+ .bible-quote { font-size: 19px; }
+ .bible-quote cite { font-size: 14px; }
+ .holiday { font-size: 12px; }
+ .tomorrow-holiday-content { font-size: 17px; }
+ .small { font-size: 13px; }
+ .section { font-size: 14px; }
+ .forecast-joke { font-size: 18px; }
+ .status .big { font-size: 23px; }
+}
+</style>
+
 </head><body><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <div class="losses-ticker" role="region" aria-label="Орієнтовні втрати противника"><div class="losses-label">🇺🇦 ВТРАТИ ВОРОГА</div><div class="losses-window"><div class="losses-track" id="lossesTrack"><span class="losses-item">Станом на 08.12.2026</span><span class="losses-separator"> · </span><span class="losses-item">Особовий склад: <b>1 674 637 (+1 853)</b></span><span class="losses-separator"> · </span><span class="losses-item">Танки: <b>12 548 (+5)</b></span><span class="losses-separator"> · </span><span class="losses-item">Бойові броньовані машини: <b>26 133 (+10)</b></span><span class="losses-separator"> · </span><span class="losses-item">Артилерійські системи: <b>53 440 (+72)</b></span><span class="losses-separator"> · </span><span class="losses-item">Засоби ППО: <b>1 804 (+2)</b></span><span class="losses-separator"> · </span><span class="losses-item">БПЛА оперативно-тактичного рівня: <b>637 927 (+1 306)</b></span><span class="losses-separator"> · </span><span class="losses-item">Автотехніка та автоцистерни: <b>187 228 (+638)</b></span><span class="losses-separator"> · </span><span class="losses-item">Дані Генерального штабу ЗСУ · орієнтовні</span></div></div><div class="losses-updated">08.12.2026</div></div>
