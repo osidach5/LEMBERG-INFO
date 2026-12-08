@@ -15,6 +15,8 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -22,11 +24,29 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val networkExecutor = Executors.newSingleThreadExecutor()
+    private var textToSpeech: TextToSpeech? = null
+    @Volatile private var ttsReady = false
+    private var pendingSpeech: String? = null
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createNotificationChannels()
+        textToSpeech = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val languageStatus = textToSpeech?.setLanguage(Locale.forLanguageTag("uk-UA"))
+                ttsReady = languageStatus != TextToSpeech.LANG_MISSING_DATA &&
+                    languageStatus != TextToSpeech.LANG_NOT_SUPPORTED
+                textToSpeech?.setSpeechRate(0.98f)
+                textToSpeech?.setPitch(1.08f)
+                if (ttsReady) {
+                    pendingSpeech?.let { text ->
+                        textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lemberg-power-alert")
+                        pendingSpeech = null
+                    }
+                }
+            }
+        }
         val web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -156,6 +176,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         networkExecutor.shutdownNow()
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
         super.onDestroy()
     }
 }
