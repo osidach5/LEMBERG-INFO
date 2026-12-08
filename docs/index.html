@@ -117,12 +117,12 @@ function findTodaySchedule(obj,todayKey){
  return found;
 }
 function parseOfficialSchedule(html,group){
- const text=String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/&amp;/g,'&').replace(/\\s+/g,' ');
+ const text=String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/&amp;/g,'&').replace(/\s+/g,' ');
  const safe=String(group).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const re=new RegExp('Група\\s*'+safe+'\\.?([\\s\\S]*?)(?=Група\\s*\\d+\\.\\d+|$)','i');
  const match=text.match(re);
  if(!match)return [];
- const intervals=[],timeRe=/(\\d{1,2}:\\d{2})\\s*(?:до|[-–—])\\s*(\\d{1,2}:\\d{2})/g;
+ const intervals=[],timeRe=/(\d{1,2}:\d{2})\s*(?:до|[-–—])\s*(\d{1,2}:\d{2})/g;
  let m;
  while((m=timeRe.exec(match[1]))!==null){
   const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
