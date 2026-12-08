@@ -382,6 +382,24 @@ function playAlertSound(kind='alarm'){
  };
  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
 }
+function speakAlertAnnouncement(kind){
+ if(!('speechSynthesis' in window))return;
+ const phrases={
+  alarm:'Повітряна тривога! Негайно прямуйте в укриття.',
+  end:'Відбій повітряної тривоги. Бережіть себе.',
+  warning:'Заграли мопеди. Будьте уважні та перевірте офіційні повідомлення.'
+ };
+ const phrase=phrases[kind];if(!phrase)return;
+ try{
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(phrase);
+  utterance.lang='uk-UA';utterance.rate=.92;utterance.pitch=1;utterance.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const ukrainian=voices.find(v=>/^uk(-|_)/i.test(v.lang));
+  if(ukrainian)utterance.voice=ukrainian;
+  window.speechSynthesis.speak(utterance);
+ }catch(e){console.warn('Голосове сповіщення недоступне',e);}
+}
 function notificationsEnabled(){return localStorage.getItem('soundNotifications')==='1';}
 function refreshNotificationButton(){
  const b=$('notifyButton');if(!b)return;
