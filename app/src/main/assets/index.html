@@ -76,9 +76,9 @@ async function fetchTelegramChannel(channel){
  if(xml.querySelector('parsererror'))throw new Error(channel.user+' XML parse error');
  return [...xml.querySelectorAll('item')].slice(0,8).map(item=>({
   channel:channel.name,
-  title:(item.querySelector('title')?.textContent||item.querySelector('description')?.textContent||'Новий допис').replace(/\\s+/g,' ').trim(),
+  title:(item.querySelector('title')?.textContent||item.querySelector('description')?.textContent||'Новий допис').replace(/\s+/g,' ').trim(),
   url:(item.querySelector('link')?.textContent||'').trim()
- })).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+ })).filter(item=>item.title&&/^https?:\/\//i.test(item.url));
 }
 async function loadTelegramNews(){
  const track=$('telegramTrack');if(!track)return;
