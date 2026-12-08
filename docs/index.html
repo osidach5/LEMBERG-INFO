@@ -603,4 +603,35 @@ async function loadAlerts(){
 }
 loadWeather();loadPower();loadAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}
+</script>
+<script>
+/* Незалежний годинник: працює навіть якщо інший скрипт сторінки завершився помилкою. */
+(function(){
+ const $id=id=>document.getElementById(id);
+ const dateEl=$id('date'),timeEl=$id('time'),sunEl=$id('sun');
+ const zone='Europe/Kyiv';
+ function updateClock(){
+  const now=new Date();
+  if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+' року';
+  if(timeEl)timeEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+ }
+ updateClock();setInterval(updateClock,250);
+ async function updateSun(){
+  if(!sunEl)return;
+  try{
+   const url='https://api.open-meteo.com/v1/forecast?latitude=49.8397&longitude=24.0297&daily=sunrise,sunset&forecast_days=1&timezone=Europe%2FKyiv';
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   const rise=data.daily&&data.daily.sunrise&&data.daily.sunrise[0];
+   const set=data.daily&&data.daily.sunset&&data.daily.sunset[0];
+   if(!rise||!set)throw new Error('Немає даних про сонце');
+   sunEl.textContent='🌅 Схід '+rise.slice(11,16)+' · 🌇 Захід '+set.slice(11,16);
+  }catch(error){
+   sunEl.textContent='🌅 Схід — · 🌇 Захід — (немає зв’язку)';
+   console.warn('Окреме оновлення сходу/заходу сонця:',error);
+  }
+ }
+ updateSun();setInterval(updateSun,60*60*1000);
+})();
 </script></body></html>
