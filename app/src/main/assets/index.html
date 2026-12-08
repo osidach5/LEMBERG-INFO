@@ -66,10 +66,11 @@ function clockMinutes(v){if(typeof v==='number')return Math.max(0,Math.min(1440,
 function scheduleHours(day){let out=Array(24).fill('unknown');if(!day)return out;let slots=Array.isArray(day)?day:(day.hours||day.slots||day.intervals||day.items||day.timeline||day.schedule);if(Array.isArray(slots)){if(slots.length===24&&slots.every(x=>typeof x!=='object'||x===null)){return slots.map(x=>stateCode(x?.state??x?.status??x));}for(let x of slots){if(typeof x==='string'){let m=x.match(/(\\d{1,2}):?00?\\s*[-–—]\\s*(\\d{1,2}):?00?/);if(m){for(let h=+m[1];h<+m[2]&&h<24;h++)out[h]='off';}continue;}if(!x||typeof x!=='object')continue;let a=clockMinutes(x.start??x.from??x.start_at??x.time_start),b=clockMinutes(x.end??x.to??x.end_at??x.time_end);let st=stateCode(x.state??x.status??x.power??x.value??x.type);if(a!==null&&b!==null){for(let h=Math.floor(a/60);h<Math.ceil(b/60)&&h<24;h++)if(h>=0)out[h]=st;}}return out;}if(day&&typeof day==='object'){for(let [k,v] of Object.entries(day)){let m=k.match(/^(\\d{1,2})(?::00)?$/);if(m&&+m[1]<24)out[+m[1]]=stateCode(v?.state??v?.status??v);}}return out;}
 function drawHours(id,noteId,data,note){$(id).innerHTML=data.map((st,h)=>'<span class="hour '+st+'" title="'+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+({on:'Світло є',off:'Немає світла',maybe:'Можливе відключення',unknown:'Немає даних'}[st])+'"></span>').join('');$(noteId).textContent=note;}
 function parseOfficialPowerText(value){
- const text=String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/\\s+/g,' ');
+ const text=String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/\s+/g,' ');
  const group=(localStorage.getItem('powerGroup')||'1.1').replace(/[^0-9.]/g,'');
- const re=new RegExp('Група\\\\s*'+group.replace('.','\\\\.')+'\\\\.?[^.]{0,180}?(?:немає електроенергії|електроенергії немає|відключення|вимкнення)[^0-9]{0,80}(?:з\\\\s*)?(\\\\d{1,2}:\\\\d{2})\\\\s*(?:до|[-–—])\\\\s*(\\\\d{1,2}:\\\\d{2})','gi');
- const found=[];let m;while((m=re.exec(text))!==null){const a=m[1],b=m[2];const ah=+a.split(':')[0],am=+a.split(':')[1],bh=+b.split(':')[0],bm=+b.split(':')[1];if(ah<24&&am<60&&bh<=24&&bm<60){found.push({start:ah*60+am,end:bh*60+bm});}}
+ const escapedGroup=group.replace('.','\\.');
+ const re=new RegExp('Група\\s*'+escapedGroup+'\\.?[^.]{0,180}?(?:немає електроенергії|електроенергії немає|відключення|вимкнення)[^0-9]{0,80}(?:з\\s*)?(\\d{1,2}:\\d{2})\\s*(?:до|[-–—])\\s*(\\d{1,2}:\\d{2})','gi');
+ const found=[];let m;while((m=re.exec(text))!==null){const a=m[1],b=m[2];const ah=+a.split(':')[0],am=+a.split(':')[1],bh=+b.split(':')[0],bm=+b.split(':')[1];if(ah<24&&am<60&&bh<=24&&bm<60)found.push({start:ah*60+am,end:bh*60+bm});}
  return found;
 }
 function extractOfficialStrings(obj,out=[]){
@@ -80,7 +81,7 @@ function extractOfficialStrings(obj,out=[]){
 }
 function intervalsToHours(intervals){
  const hours=Array(24).fill('on');
- for(const x of intervals){for(let h=Math.floor(x.start/60);h<Math.ceil(x.end/60)&&h<24;h++){if(h>=0)hours[h]='off';}}
+ for(const x of intervals){for(let h=Math.floor(x.start/60);h<Math.ceil(x.end/60)&&h<24;h++)if(h>=0)hours[h]='off';}
  return hours;
 }
 async function loadPower(){
