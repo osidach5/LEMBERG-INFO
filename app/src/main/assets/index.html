@@ -101,13 +101,39 @@ function intervalsToHours(intervals){
  for(const x of intervals){for(let h=Math.floor(x.start/60);h<Math.ceil(x.end/60)&&h<24;h++)if(h>=0)hours[h]='off';}
  return hours;
 }
-async function loadPower(){
- const g=localStorage.getItem('powerGroup')||'1.1';
- $('group').value=g;
- try{
-  const url='https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
-  const data=await new Promise((resolve,reject)=>{
-   if(!window.AndroidPower||!window.AndroidPower.fetchPower){reject(new Error('Android network bridge недоступний'));return;}
+function findTodaySchedule(obj,todayKey){
+ let found=null;
+ function walk(v){
+  if(!v||found)return;
+  if(Array.isArray(v)){for(const x of v)walk(x);return;}
+  if(typeof v!=='object')return;
+  const html=typeof v.rawHtml==='string'?v.rawHtml:'';
+  const mobile=typeof v.rawMobileHtml==='string'?v.rawMobileHtml:'';
+  const candidate=html||mobile;
+  if(candidate && candidate.includes(todayKey)){found=candidate;return;}
+  for(const x of Object.values(v))walk(x);
+ }
+ walk(obj);
+ return found;
+}
+function parseOfficialSchedule(html,group){
+ const text=String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/&amp;/g,'&').replace(/\\s+/g,' ');
+ const safe=String(group).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const re=new RegExp('Група\\s*'+safe+'\\.?([\\s\\S]*?)(?=Група\\s*\\d+\\.\\d+|$)','i');
+ const match=text.match(re);
+ if(!match)return [];
+ const intervals=[],timeRe=/(\\d{1,2}:\\d{2})\\s*(?:до|[-–—])\\s*(\\d{1,2}:\\d{2})/g;
+ let m;
+ while((m=timeRe.exec(match[1]))!==null){
+  const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
+  const start=sh*60+sm,end=eh*60+em;
+  if(sh<24&&sm<60&&eh<=24&&em<60&&end>start)intervals.push({start,end});
+ }
+ return intervals;
+}
+async function requestPowerData(url){
+ if(window.AndroidPower&&window.AndroidPower.fetchPower){
+  return await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{window.onNativePowerResponse=null;reject(new Error('Час очікування відповіді вичерпано'));},20000);
    window.onNativePowerResponse=(status,body)=>{
     clearTimeout(timer);window.onNativePowerResponse=null;
@@ -116,29 +142,42 @@ async function loadPower(){
    };
    window.AndroidPower.fetchPower(url);
   });
+ }
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ return await response.json();
+}
+async function loadPower(){
+ const g=localStorage.getItem('powerGroup')||'1.1';
+ $('group').value=g;
+ try{
+  const url='https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
+  const data=await requestPowerData(url);
   const todayKey=dayLabel(0);
-  const texts=extractOfficialStrings(data);
-  const intervals=[];
-  for(const t of texts){
-   const found=parseOfficialPowerText(t);
-   if(found.length && new RegExp(todayKey.replace('.','\\\\.')+'|сьогодні','i').test(t)) intervals.push(...found);
+  const html=findTodaySchedule(data,todayKey);
+  const intervals=parseOfficialSchedule(html,g);
+  if(!html){
+   $('powerText').textContent='Графік на сьогодні ще не опублікований';
+   $('powerText').className='big unknown';
+   $('powerSub').textContent='Група '+g+' · Дані API Львівобленерго';
+   return;
   }
   if(!intervals.length){
-   $('powerText').textContent='Графік ще не опублікований';
+   $('powerText').textContent='Немає даних для групи '+g;
    $('powerText').className='big unknown';
-   $('powerSub').textContent='Група '+g+' · Перевірте офіційний графік Львівобленерго';
+   $('powerSub').textContent='Перевірте номер групи та офіційний графік Львівобленерго';
    return;
   }
   const now=new Date(),minute=now.getHours()*60+now.getMinutes();
   const off=intervals.some(x=>minute>=x.start&&minute<x.end);
   $('powerText').textContent=off?'Електроенергії немає за графіком':'Світло є за графіком';
   $('powerText').className='big '+(off?'bad':'good');
-  $('powerSub').textContent='Офіційні дані Львівобленерго · Група '+g+' · '+now.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+  $('powerSub').textContent='Група '+g+' · Графік на '+todayKey+' · Оновлення з API Львівобленерго';
  }catch(e){
   const detail=String(e&&e.message?e.message:e).slice(0,150);
   $('powerText').textContent='Помилка завантаження';
   $('powerText').className='big unknown';
-  $('powerSub').textContent='Не вдалося перевірити дані: '+detail;
+  $('powerSub').textContent='Не вдалося отримати офіційні дані: '+detail;
   console.error('LEO official API error:',e);
  }
 }
