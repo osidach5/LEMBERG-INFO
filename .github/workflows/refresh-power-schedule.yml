@@ -1,0 +1,41 @@
+name: Refresh official power schedule
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-power-schedule
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download official Lvivoblenergo schedule
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-delay 5 --connect-timeout 20 \
+            "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic" \
+            --output /tmp/power-schedule.json
+          python -m json.tool /tmp/power-schedule.json > /dev/null
+          cp /tmp/power-schedule.json docs/power-schedule.json
+
+      - name: Publish changed schedule data
+        run: |
+          if git diff --quiet -- docs/power-schedule.json; then
+            echo "Official schedule data has not changed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/power-schedule.json
+            git commit -m "Update official power schedule data"
+            git push
+          fi
