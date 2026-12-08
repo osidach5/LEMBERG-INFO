@@ -53,6 +53,7 @@ class RadioPlaybackService : Service() {
         isPreparing = true
         val media = MediaPlayer()
         player = media
+        media.setWakeMode(applicationContext, android.os.PowerManager.PARTIAL_WAKE_LOCK)
         media.setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
