@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: refresh-power-schedule
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -30,16 +30,36 @@ jobs:
             "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic" \
             --output /tmp/power-schedule.json
           python -m json.tool /tmp/power-schedule.json > /dev/null
-          cp /tmp/power-schedule.json docs/power-schedule.json
 
       - name: Publish changed schedule data
         run: |
-          git add docs/power-schedule.json
-          if git diff --cached --quiet; then
-            echo "Official schedule data has not changed."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Rebuild the schedule commit on top of the latest main branch.
+          # This avoids push rejection when another workflow updates the repo
+          # while the official schedule is being downloaded.
+          for attempt in 1 2 3 4 5; do
+            echo "Publish attempt $attempt"
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/power-schedule.json docs/power-schedule.json
+            git add docs/power-schedule.json
+
+            if git diff --cached --quiet; then
+              echo "Official schedule data has not changed."
+              exit 0
+            fi
+
             git commit -m "Update official power schedule data"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              echo "Official schedule data published successfully."
+              exit 0
+            fi
+
+            echo "Branch changed during push; retrying with latest main."
+            sleep 2
+          done
+
+          echo "Could not publish schedule after 5 attempts."
+          exit 1
