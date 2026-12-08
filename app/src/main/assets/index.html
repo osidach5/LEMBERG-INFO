@@ -10,13 +10,13 @@
 
 /* Android ROCK 2: readable multi-line news list for 720px-wide display */
 @media screen and (max-width: 800px){
- .news-ticker{display:flex;flex-wrap:wrap;align-items:stretch;min-height:0;}
- .news-label{padding:12px 14px;}
- .news-state{margin-left:auto;display:flex;align-items:center;}
- .news-window{flex:0 0 100%;width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;white-space:normal;-webkit-overflow-scrolling:touch;}
- .news-track{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;animation:none;transform:none;}
- .news-item{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35;padding:8px 10px;border-top:1px solid #ffffff20;font-size:8.64px;}
- .news-item:before{margin-right:7px;}
+ .news-ticker,.losses-ticker,.telegram-ticker{display:flex;flex-wrap:wrap;align-items:stretch;min-height:0;}
+ .news-label,.losses-label,.telegram-label{padding:12px 14px;}
+ .news-state,.losses-updated,.telegram-state{margin-left:auto;display:flex;align-items:center;}
+ .news-window,.losses-window,.telegram-window{flex:0 0 100%;width:100%;max-height:220px;overflow-y:auto;overflow-x:hidden;white-space:normal;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+ .news-track,.losses-track,.telegram-track{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;animation:none;transform:none;}
+ .news-item,.losses-item,.telegram-item{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4;padding:9px 10px;border-top:1px solid #ffffff20;}
+ .news-item:before,.losses-item:before,.telegram-item:before{margin-right:7px;}
 }
 </style></head><body>
 <div class="news-ticker" role="region" aria-label="Стрічка новин"><div class="news-label">🔴 НОВИНИ</div>
