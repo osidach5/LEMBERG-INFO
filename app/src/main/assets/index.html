@@ -6,7 +6,7 @@
 <div class="grid">
 <section class="card clock"><div class="date" id="date">Завантаження дати…</div><div class="holiday" id="holiday"></div><div class="time" id="time">--:--</div><div class="sun" id="sun">Схід — · Захід —</div></section>
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">Завантаження погоди…</div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
-<section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних NEPTUN</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані NEPTUN — інформаційний агрегатор і можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
+<section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних alerts.in.ua</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Відчувається</span><b id="feels">—°</b></div><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
 <section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>Завантаження…</b><span>—</span><span>—</span></div></div></section>
 <section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Вкажіть групу відключень</div><div class="small" id="powerSub">Дані незалежного агрегатора SvitloPulse</div></div></div><div class="day-title">ОФІЦІЙНИЙ ГРАФІК · УСІ ГРУПИ</div><div id="powerGraphWrap" class="power-graph-wrap"><img id="powerGraphImage" class="power-graph-image" alt="Офіційний графік погодинних відключень Львівобленерго для всіх груп" style="display:none"><div id="powerGraphNote" class="schedule-note">Завантаження офіційного зображення графіка…</div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Налаштування групи зберігається лише на цьому телефоні.</div></div></section>
@@ -153,6 +153,32 @@ async function loadPower(){
   console.error('LEO official API error:',e);
  }
 }
-async function loadAlerts(){try{let r=await fetch('https://neptun.in.ua/api/v1/alerts',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();let raions=Array.isArray(j.raions)?j.raions:[];let oblasts=Array.isArray(j.oblasts)?j.oblasts:[];let district=raions.some(a=>a.name==='Львівський район'||a.key==='lvivska:lvivskyi');let oblast=oblasts.some(a=>a.name==='Львівська область'||a.key==='lvivska');let active=district||oblast;$('alertText').textContent=active?'ПОВІТРЯНА ТРИВОГА':'Активної тривоги немає';$('alertText').className='big '+(active?'bad':'good');$('alertSub').textContent=(district?'Львівський район':oblast?'Львівська область':'Львівський район')+' · NEPTUN'+(j.serverTime?' · '+new Date(j.serverTime).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'');}catch(e){$('alertText').textContent='Немає зв’язку з NEPTUN';$('alertText').className='big unknown';$('alertSub').textContent='Не вдалося перевірити статус. Орієнтуйтеся на офіційні сигнали тривоги.';}}
+async function loadAlerts(){
+ const endpoint='https://rough-cake-141alemberg-info-alerts.osidach5.workers.dev/alerts';
+ try{
+  const r=await fetch(endpoint,{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(j.error)throw new Error(j.error);
+  const code=String(j.code||'').toUpperCase();
+  const labels={
+   R:['ПОВІТРЯНА ТРИВОГА','bad'],
+   Y:['ЖОВТИЙ РІВЕНЬ ЗАГРОЗИ','unknown'],
+   P:['ЧАСТКОВА ТРИВОГА','bad'],
+   N:['АКТИВНОЇ ТРИВОГИ НЕМАЄ','good']
+  };
+  const result=labels[code];
+  if(!result)throw new Error('Невідомий код статусу');
+  $('alertText').textContent=result[0];
+  $('alertText').className='big '+result[1];
+  const updated=j.updated?new Date(j.updated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'';
+  $('alertSub').textContent='Львівська область · alerts.in.ua'+(updated?' · '+updated:'');
+ }catch(e){
+  $('alertText').textContent='НЕ ВДАЛОСЯ ПЕРЕВІРИТИ';
+  $('alertText').className='big unknown';
+  $('alertSub').textContent='Немає відповіді від сервісу тривог. Орієнтуйтеся на офіційні сповіщення.';
+  console.error('LEMBERG-INFO alerts error:',e);
+ }
+}
 loadWeather();loadPower();loadAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);
 </script></body></html>
