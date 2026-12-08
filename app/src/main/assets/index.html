@@ -62,23 +62,26 @@ async function loadNews(){
 }
 loadNews();setInterval(loadNews,15*60*1000);
 
-// Публічні Telegram-канали Львівщини через RSSHub. Приватні канали не читаються.
+// Публічні Telegram-канали Львівщини: читаємо відкриті веб-перегляди t.me.
 const telegramChannels=[
  {name:'ЛЬВІВСЬКА МІСЬКА РАДА',user:'lviv_adm'},
  {name:'ЛЬВІВСЬКА ОВА',user:'kozytskyy_maksym_official'},
  {name:'ЛЬВІВИЧ',user:'lvivych'}
 ];
 async function fetchTelegramChannel(channel){
- const feed='https://rsshub.app/telegram/channel/'+encodeURIComponent(channel.user);
- const response=await fetch('https://proxy.cors.dev/'+feed,{cache:'no-store'});
+ const page='https://t.me/s/'+encodeURIComponent(channel.user);
+ const response=await fetch('https://proxy.cors.dev/'+page,{cache:'no-store',credentials:'omit'});
  if(!response.ok)throw new Error(channel.user+' HTTP '+response.status);
- const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
- if(xml.querySelector('parsererror'))throw new Error(channel.user+' XML parse error');
- return [...xml.querySelectorAll('item')].slice(0,8).map(item=>({
-  channel:channel.name,
-  title:(item.querySelector('title')?.textContent||item.querySelector('description')?.textContent||'Новий допис').replace(/\s+/g,' ').trim(),
-  url:(item.querySelector('link')?.textContent||'').trim()
- })).filter(item=>item.title&&/^https?:\/\//i.test(item.url));
+ const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+ const messages=[...doc.querySelectorAll('.tgme_widget_message_wrap')].slice(-8);
+ return messages.map(message=>{
+  const body=message.querySelector('.tgme_widget_message_text');
+  const dateLink=message.querySelector('a.tgme_widget_message_date[href]');
+  const post=message.getAttribute('data-post');
+  const url=dateLink?.getAttribute('href')||(post?'https://t.me/'+post:'');
+  const title=(body?.textContent||'Медіаповідомлення').replace(/\\s+/g,' ').trim();
+  return {channel:channel.name,title,url};
+ }).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
 }
 async function loadTelegramNews(){
  const track=$('telegramTrack');if(!track)return;
@@ -91,7 +94,6 @@ async function loadTelegramNews(){
  $('telegramUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 loadTelegramNews();setInterval(loadTelegramNews,10*60*1000);
-
 
 function renderDailyAdvice(){
  const d=new Date();
