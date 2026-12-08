@@ -125,6 +125,7 @@ function showFunnyForecast(){
  $('funnyForecastTime').textContent='Передбачення на '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 showFunnyForecast();setInterval(showFunnyForecast,120000);
+const lat=49.8397,lon=24.0297;
 function radioNativePlay(){if(window.AndroidPower&&AndroidPower.startRadio){AndroidPower.startRadio();$('nativeRadioStatus').textContent='Radio Relax запускається у фоновому режимі.';}}
 function radioNativePause(){if(window.AndroidPower&&AndroidPower.pauseRadio){AndroidPower.pauseRadio();$('nativeRadioStatus').textContent='Radio Relax на паузі.';}}
 function radioNativeStop(){if(window.AndroidPower&&AndroidPower.stopRadio){AndroidPower.stopRadio();$('nativeRadioStatus').textContent='Radio Relax зупинено.';}}
