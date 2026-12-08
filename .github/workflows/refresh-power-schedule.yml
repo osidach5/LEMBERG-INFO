@@ -1,6 +1,10 @@
 name: Refresh official power schedule
 
 on:
+  push:
+    paths:
+      - "docs/index.html"
+      - ".github/workflows/refresh-power-schedule.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
