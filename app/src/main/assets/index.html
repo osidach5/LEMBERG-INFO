@@ -457,6 +457,14 @@ function updatePowerSoundButton(){
  $('powerSoundStatus').textContent=powerSoundEnabled?'Голосові попередження увімкнені. Застосунок має залишатися відкритим.':'Натисніть кнопку, щоб увімкнути голосові повідомлення.';
 }
 function speakPowerMessage(message){
+ if(window.AndroidPower&&typeof window.AndroidPower.speakText==='function'){
+  try{
+   window.AndroidPower.speakText(message);
+   return Promise.resolve(true);
+  }catch(error){
+   console.warn('Native Android speech failed:',error);
+  }
+ }
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
   $('powerSoundStatus').textContent='Цей браузер не підтримує голосове озвучення.';
   return Promise.resolve(false);
