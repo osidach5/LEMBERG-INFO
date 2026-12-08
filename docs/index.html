@@ -102,19 +102,20 @@ function intervalsToHours(intervals){
  return hours;
 }
 function findTodaySchedule(obj,todayKey){
- let found=null;
+ const candidates=[];
  function walk(v){
-  if(!v||found)return;
-  if(Array.isArray(v)){for(const x of v)walk(x);return;}
-  if(typeof v!=='object')return;
-  const candidates=[v.rawHtml,v.rawMobileHtml].filter(x=>typeof x==='string'&&x.length);
-  for(const candidate of candidates){
-   if(candidate.includes(todayKey)){found=candidate;return;}
+  if(typeof v==='string'){
+   if(v.length<200000 && /Група\\s*\\d+\\.\\d+/i.test(v) && /\\d{1,2}:\\d{2}\\s*(?:до|[-–—])\\s*\\d{1,2}:\\d{2}/i.test(v)){
+    candidates.push({text:v,hasDate:v.includes(todayKey)});
+   }
+   return;
   }
-  for(const x of Object.values(v))walk(x);
+  if(Array.isArray(v)){for(const x of v)walk(x);return;}
+  if(v&&typeof v==='object'){for(const x of Object.values(v))walk(x);}
  }
  walk(obj);
- return found;
+ candidates.sort((a,b)=>Number(b.hasDate)-Number(a.hasDate));
+ return candidates.length?candidates[0].text:null;
 }
 function parseOfficialSchedule(html,group){
  const text=String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&ndash;|&mdash;/g,'-').replace(/&amp;/g,'&').replace(/\s+/g,' ');
