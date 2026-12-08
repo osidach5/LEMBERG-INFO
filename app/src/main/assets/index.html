@@ -40,7 +40,20 @@ function getHolidays(date){
  if(key==='05-'+String((()=>{let d=new Date(date.getFullYear(),4,1);return 1+((7-d.getDay())%7)+7;})()).padStart(2,'0'))names.push('День матері');
  return names;
 }
-function updateHoliday(){const h=getHolidays(new Date());$('holiday').textContent=h.length?'🎉 '+h.join(' · '):' ';}
+function updateHoliday(){
+ const today=new Date(),h=getHolidays(today);
+ if(h.length){$('holiday').textContent='🎉 '+h.join(' · ');return;}
+ for(let n=1;n<=370;n++){
+  const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+n);
+  const next=getHolidays(d);
+  if(next.length){
+   const label=d.toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
+   $('holiday').textContent='🎉 Найближче свято: '+next.join(' · ')+' — '+label;
+   return;
+  }
+ }
+ $('holiday').textContent='🎉 Календар свят України';
+}
 updateHoliday();setInterval(updateHoliday,60000);
 function code(c){if(c===0)return ['☀️','Ясно'];if(c<=2)return ['🌤️','Мінлива хмарність'];if(c===3)return ['☁️','Хмарно'];if(c<=48)return ['🌫️','Туман'];if(c<=67)return ['🌧️','Дощ'];if(c<=77)return ['❄️','Сніг'];if(c<=82)return ['🌦️','Злива'];if(c<=86)return ['🌨️','Снігопад'];return ['⛈️','Гроза'];}
 async function loadWeather(){try{let u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=Europe%2FKyiv`;let r=await fetch(u);if(!r.ok)throw 0;let j=await r.json(),c=j.current,w=code(c.weather_code);$('temp').textContent=Math.round(c.temperature_2m)+'°';$('wicon').textContent=w[0];$('wdesc').textContent=w[1];$('feels').textContent=Math.round(c.apparent_temperature)+'°';$('wind').textContent=Math.round(c.wind_speed_10m)+' м/с';$('humidity').textContent=c.relative_humidity_2m+'%';let fmt=x=>x?x.slice(11,16):'—';$('sun').textContent='🌅 '+fmt(j.daily.sunrise[0])+'  🌇 '+fmt(j.daily.sunset[0]);$('forecast').innerHTML=j.daily.time.map((t,i)=>`<div class="forecast"><b>${i===0?'Сьогодні':new Date(t+'T12:00:00').toLocaleDateString('uk-UA',{weekday:'long'})}</b><span>${code(j.daily.weather_code[i])[0]}</span><span>+${Math.round(j.daily.temperature_2m_max[i])}° / ${Math.round(j.daily.temperature_2m_min[i])}°</span></div>`).join('');$('wupdate').textContent='Оновлено '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});}catch(e){$('wdesc').textContent='Немає зв’язку з погодним сервісом';}}
