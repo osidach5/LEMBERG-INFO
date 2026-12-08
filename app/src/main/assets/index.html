@@ -107,7 +107,7 @@ async function loadPower(){
    const hasTomorrow=new RegExp(tomorrowKey.replace('.','\\\\.')+'|завтра','i').test(t);
    const hasToday=new RegExp(todayKey.replace('.','\\\\.')+'|сьогодні','i').test(t);
    if(hasTomorrow)tomorrowIntervals.push(...intervals);
-   else if(hasToday||(!hasTomorrow&&!hasToday))todayIntervals.push(...intervals);
+   else if(hasToday)todayIntervals.push(...intervals);
   }
   const today=intervalsToHours(todayIntervals),tomorrow=intervalsToHours(tomorrowIntervals);
   const now=new Date(),hour=now.getHours(),currentOff=today[hour]==='off';
