@@ -111,9 +111,12 @@ async function loadPower(){
   drawHours('todayHours','todayNote',hasToday?today:Array(24).fill('unknown'),hasToday?'Графік з офіційного сервісу Львівобленерго. Фактичний стан може відрізнятися.':'Офіційний сервіс не повернув розпізнаний графік для групи '+g+'.');
   drawHours('tomorrowHours','tomorrowNote',hasTomorrow?tomorrow:Array(24).fill('unknown'),hasTomorrow?'Графік на завтра з офіційного сервісу Львівобленерго.':'Графік на завтра ще не опублікований або не містить даних для групи '+g+'.');
  }catch(e){
-  $('powerText').textContent='Не вдалося завантажити офіційні дані';$('powerSub').textContent='Відкрийте офіційний сайт Львівобленерго для перевірки графіка.';
-  drawHours('todayHours','todayNote',Array(24).fill('unknown'),'Не вдалося отримати дані з офіційного API.');
-  drawHours('tomorrowHours','tomorrowNote',Array(24).fill('unknown'),'Не вдалося отримати дані з офіційного API.');
+  const detail=String(e&&e.message?e.message:e).slice(0,180);
+  $('powerText').textContent='Помилка завантаження';
+  $('powerSub').textContent='API Львівобленерго: '+detail;
+  drawHours('todayHours','todayNote',Array(24).fill('unknown'),'Технічна помилка: '+detail);
+  drawHours('tomorrowHours','tomorrowNote',Array(24).fill('unknown'),'Технічна помилка: '+detail);
+  console.error('LEO official API error:',e);
  }
 }
 async function loadAlerts(){try{let r=await fetch('https://neptun.in.ua/api/v1/alerts',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();let raions=Array.isArray(j.raions)?j.raions:[];let oblasts=Array.isArray(j.oblasts)?j.oblasts:[];let district=raions.some(a=>a.name==='Львівський район'||a.key==='lvivska:lvivskyi');let oblast=oblasts.some(a=>a.name==='Львівська область'||a.key==='lvivska');let active=district||oblast;$('alertText').textContent=active?'ПОВІТРЯНА ТРИВОГА':'Активної тривоги немає';$('alertText').className='big '+(active?'bad':'good');$('alertSub').textContent=(district?'Львівський район':oblast?'Львівська область':'Львівський район')+' · NEPTUN'+(j.serverTime?' · '+new Date(j.serverTime).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'');}catch(e){$('alertText').textContent='Немає зв’язку з NEPTUN';$('alertText').className='big unknown';$('alertSub').textContent='Не вдалося перевірити статус. Орієнтуйтеся на офіційні сигнали тривоги.';}}
