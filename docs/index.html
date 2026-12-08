@@ -16,7 +16,7 @@
 <div class="grid">
 <section class="card clock"><div class="date" id="date">Завантаження дати…</div><div class="holiday" id="holiday"></div><div class="time" id="time">--:--</div><div class="sun" id="sun">Схід — · Захід —</div></section>
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">Завантаження погоди…</div><div class="outfit"><b id="feelsNow">Відчувається як —°</b><span id="outfitAdvice">Підбираємо одяг за погодою…</span></div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
-<section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних alerts.in.ua</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button> <button class="btn" id="notifyButton" onclick="enableNotifications()">🔔 Увімкнути звукові сповіщення</button> <button class="btn" onclick="playAlertSound('alarm')">🔊 Перевірити сирену</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
+<section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних alerts.in.ua</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button> <button class="btn" id="notifyButton" onclick="enableNotifications()">🔔 Увімкнути звукові сповіщення</button> <button class="btn" onclick="playAlertSound('alarm')">🔊 Перевірити сирену</button> <button class="btn" onclick="testAlertAnnouncements()">🗣️ Перевірити голосові оголошення</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
 <section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio id="radioPlayer" class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>\n<section class="card wide advice-card"><div class="section">💡 ПОРАДИ НА ДЕНЬ</div><div class="advice-date" id="adviceDate">На сьогодні</div><div id="dailyAdvice"><div class="advice-item"><b>План дня</b><span>Завантаження порад…</span></div></div><div class="small">Поради оновлюються щодня.</div></section>\n<section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>Завантаження…</b><span>—</span><span>—</span></div></div></section>
 <section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Перевірка стану електроенергії…</div><div class="small" id="powerSub">Перевірка офіційних даних Львівобленерго</div><div class="schedule-note" id="powerSchedule">Очікування актуального графіка…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
@@ -409,6 +409,24 @@ function speakAlertAnnouncement(kind){
   window.speechSynthesis.speak(utterance);
  }catch(e){console.warn('Голосове сповіщення недоступне',e);}
 }
+function testAlertAnnouncements(){
+ if(!('speechSynthesis' in window)){alert('На цьому пристрої немає підтримки голосового синтезу.');return;}
+ const phrases=[
+  'Перевірка повітряної тривоги. Негайно прямуйте в укриття.',
+  'Перевірка відбою повітряної тривоги. Бережіть себе.',
+  'Перевірка жовтого попередження. Заграли мопеди. Перевірте офіційні повідомлення.'
+ ];
+ try{
+  window.speechSynthesis.cancel();
+  phrases.forEach(phrase=>{
+   const utterance=new SpeechSynthesisUtterance(phrase);
+   utterance.lang='uk-UA';utterance.rate=.92;utterance.pitch=1;utterance.volume=1;
+   const voice=window.speechSynthesis.getVoices().find(v=>/^uk(-|_)/i.test(v.lang));
+   if(voice)utterance.voice=voice;
+   window.speechSynthesis.speak(utterance);
+  });
+ }catch(e){console.warn('Перевірка голосу недоступна',e);alert('Не вдалося запустити перевірку голосу.');}
+}
 function notificationsEnabled(){return localStorage.getItem('soundNotifications')==='1';}
 function refreshNotificationButton(){
  const b=$('notifyButton');if(!b)return;
@@ -430,6 +448,7 @@ async function enableNotifications(){
 }
 function sendSoundNotification(title,body,kind){
  if(!notificationsEnabled())return;
+ speakAlertAnnouncement(kind);
  if(window.AndroidPower&&window.AndroidPower.showNotification){window.AndroidPower.showNotification(title,body,kind);return;}
  if('Notification' in window&&Notification.permission==='granted'){
   if('serviceWorker' in navigator){
