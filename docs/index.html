@@ -8,7 +8,7 @@
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">Завантаження погоди…</div><div class="outfit"><b id="feelsNow">Відчувається як —°</b><span id="outfitAdvice">Підбираємо одяг за погодою…</span></div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
 <section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних alerts.in.ua</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button> <button class="btn" id="notifyButton" onclick="enableNotifications()">🔔 Увімкнути звукові сповіщення</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
-<section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>\n<section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>Завантаження…</b><span>—</span><span>—</span></div></div></section>
+<section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio id="radioPlayer" class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>\n<section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>Завантаження…</b><span>—</span><span>—</span></div></div></section>
 <section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Перевірка стану електроенергії…</div><div class="small" id="powerSub">Перевірка офіційних даних Львівобленерго</div><div class="schedule-note" id="powerSchedule">Очікування актуального графіка…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
 </div><div class="foot">LEMBERG INFO · Оновлення даних автоматично · Не є офіційним застосунком служб</div>
 <script>
@@ -242,6 +242,19 @@ async function loadPower(){
 }
 
 let lastAlertCode=null;
+// Media Session: керування Radio Relax із системного екрана блокування та медіапанелі.
+(function setupRadioMediaSession(){
+ const audio=document.getElementById('radioPlayer');
+ if(!audio||!('mediaSession' in navigator))return;
+ const update=()=>{try{navigator.mediaSession.playbackState=audio.paused?'paused':'playing';}catch(e){}};
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({title:'Radio Relax',artist:'LEMBERG-INFO · Львів',album:'Онлайн-радіо'});
+  navigator.mediaSession.setActionHandler('play',()=>audio.play().catch(()=>{}));
+  navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
+  navigator.mediaSession.setActionHandler('stop',()=>{audio.pause();audio.currentTime=0;});
+ }catch(e){console.warn('Media Session недоступна',e);}
+ audio.addEventListener('play',update);audio.addEventListener('pause',update);audio.addEventListener('ended',update);
+})();
 function notificationsEnabled(){return localStorage.getItem('soundNotifications')==='1';}
 function refreshNotificationButton(){
  const b=$('notifyButton');if(!b)return;
@@ -252,19 +265,24 @@ async function enableNotifications(){
   if(window.AndroidPower&&window.AndroidPower.enableNotifications){window.AndroidPower.enableNotifications();}
   else if('Notification' in window){
    const permission=await Notification.requestPermission();
-   if(permission!=='granted'){alert('Дозвіл на сповіщення не надано. Увімкніть його в налаштуваннях браузера.');return;}
+   if(permission!=='granted'){alert('Дозвіл на сповіщення не надано. Увімкніть його в налаштуваннях пристрою.');return;}
+   if('serviceWorker' in navigator){await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;}
   }else{alert('Цей браузер не підтримує системні сповіщення.');return;}
   localStorage.setItem('soundNotifications','1');
   refreshNotificationButton();
   if(lastAlertCode===null)localStorage.setItem('lastAlertCode','');
-  alert('Сповіщення увімкнено. Тривога та відбій визначаються за даними Львівської області.');
+  alert('Дозвіл на сповіщення увімкнено. Поки серверні push-сповіщення не підключені, перевірка тривог працює лише коли сторінка активна.');
  }catch(e){console.error(e);alert('Не вдалося увімкнути сповіщення. Перевірте дозволи пристрою.');}
 }
 function sendSoundNotification(title,body,kind){
  if(!notificationsEnabled())return;
  if(window.AndroidPower&&window.AndroidPower.showNotification){window.AndroidPower.showNotification(title,body,kind);return;}
  if('Notification' in window&&Notification.permission==='granted'){
-  try{new Notification(title,{body,tag:'lemberg-'+kind,renotify:true});}catch(e){console.warn(e);}
+  if('serviceWorker' in navigator){
+   navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,tag:'lemberg-'+kind,renotify:true,icon:'./icon.svg',badge:'./icon.svg'})).catch(e=>console.warn(e));
+  }else{
+   try{new Notification(title,{body,tag:'lemberg-'+kind,renotify:true});}catch(e){console.warn(e);}
+  }
  }
 }
 function handleAlertTransition(code){
