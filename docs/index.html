@@ -177,7 +177,7 @@ function showFunnyForecast(){
 }
 showFunnyForecast();setInterval(showFunnyForecast,120000);
 const lat=49.8397,lon=24.0297;const days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+' року';}tick();setInterval(tick,250);
+function tick(){let d=new Date();$('time').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('date').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();}tick();setInterval(tick,250);
 const fixedHolidays={
 '01-01':'Новий рік','01-22':'День Соборності України',
 '02-20':'День Героїв Небесної Сотні','03-08':'Міжнародний жіночий день',
@@ -612,7 +612,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  const zone='Europe/Kyiv';
  function updateClock(){
   const now=new Date();
-  if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+' року';
+  if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
   if(timeEl)timeEl.textContent=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
  }
  updateClock();setInterval(updateClock,250);
