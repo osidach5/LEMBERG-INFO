@@ -52,7 +52,7 @@
 <section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio id="radioPlayer" class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>
 <section class="card wide radio-card modern-hits-card"><div class="section">🎧 СУЧАСНІ ХІТИ · ОНЛАЙН</div><div class="radio-title">Хіт FM — Сучасні хіти</div><div class="small">Офіційний онлайн-канал із сучасною українською та світовою музикою.</div><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:12px"><source src="https://online.hitfm.ua/HitFM_Top_HD" type="audio/aac">Ваш браузер не підтримує аудіоплеєр.</audio><a class="btn" href="https://www.hitfm.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Хіт FM ↗</a></section>
 \n\n<section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>—</b><span>—</span><span>—</span></div></div></section>
-<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Стан уточнюється…</div><div class="small" id="powerSub">Джерело: Львівобленерго</div><div class="schedule-note" id="powerSchedule">Графік уточнюється…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
+<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Стан уточнюється…</div><div class="small" id="powerSub">Джерело: Львівобленерго</div><div class="schedule-note" id="powerSchedule">Графік уточнюється…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><button class="btn" id="powerSoundButton" type="button" onclick="togglePowerSound()">🔕 Увімкнути звук за 5 хв до вимкнення</button><div class="small" id="powerSoundStatus">Звукове попередження працює, коли застосунок відкритий.</div><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
 </div><div class="foot">LEMBERG INFO · Оновлення даних автоматично · Не є офіційним застосунком служб</div> 
 <script>
 const $=id=>document.getElementById(id);
@@ -431,6 +431,67 @@ function parseGpvSchedule(html,group){
   return null;
  }catch(e){return null;}
 }
+let powerSoundEnabled=localStorage.getItem('powerSoundEnabled')==='true';
+let powerAudioContext=null;
+let powerAlertTimer=null;
+let powerLastAlertKey=localStorage.getItem('powerLastAlertKey')||'';
+function updatePowerSoundButton(){
+ const b=$('powerSoundButton');
+ if(!b)return;
+ b.textContent=powerSoundEnabled?'🔔 Звук за 5 хв увімкнено':'🔕 Увімкнути звук за 5 хв до вимкнення';
+ b.setAttribute('aria-pressed',String(powerSoundEnabled));
+ $('powerSoundStatus').textContent=powerSoundEnabled?'Попередження увімкнене. Перевіряйте, щоб застосунок залишався відкритим.':'Натисніть кнопку, щоб дозволити звукові сигнали.';
+}
+async function togglePowerSound(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx){$('powerSoundStatus').textContent='Цей браузер не підтримує звукові сповіщення.';return;}
+  if(!powerAudioContext)powerAudioContext=new AudioCtx();
+  if(powerAudioContext.state==='suspended')await powerAudioContext.resume();
+  powerSoundEnabled=!powerSoundEnabled;
+  localStorage.setItem('powerSoundEnabled',String(powerSoundEnabled));
+  updatePowerSoundButton();
+  if(powerSoundEnabled)playPowerWarningTone(true);
+ }catch(e){$('powerSoundStatus').textContent='Не вдалося активувати звук. Перевірте налаштування звуку пристрою.';console.error(e);}
+}
+function playPowerWarningTone(testOnly=false){
+ if(!powerSoundEnabled&&!testOnly)return;
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return;
+ try{
+  if(!powerAudioContext)powerAudioContext=new Ctx();
+  if(powerAudioContext.state==='suspended')powerAudioContext.resume();
+  const ctx=powerAudioContext,now=ctx.currentTime;
+  [0,0.32,0.64].forEach((delay,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=i===1?880:660;
+   gain.gain.setValueAtTime(0.0001,now+delay);
+   gain.gain.exponentialRampToValueAtTime(0.22,now+delay+0.025);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.2);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(now+delay);osc.stop(now+delay+0.22);
+  });
+ }catch(e){console.warn('Power warning sound failed:',e);}
+}
+function checkPowerShutdownWarning(intervals,group){
+ if(!powerSoundEnabled||!Array.isArray(intervals))return;
+ const now=new Date(),nowMs=now.getTime();
+ for(const interval of intervals){
+  const start=Number(interval.start);
+  if(!Number.isFinite(start)||start<0||start>=1440)continue;
+  const startTime=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(start/60),start%60,0,0);
+  const remaining=startTime.getTime()-nowMs;
+  const key=[now.getFullYear(),now.getMonth()+1,now.getDate(),group,start].join('-');
+  if(remaining>0&&remaining<=5*60*1000&&powerLastAlertKey!==key){
+   powerLastAlertKey=key;
+   localStorage.setItem('powerLastAlertKey',key);
+   playPowerWarningTone();
+   $('powerSoundStatus').textContent='🔔 Увага! За графіком світло вимкнуть о '+String(Math.floor(start/60)).padStart(2,'0')+':'+String(start%60).padStart(2,'0')+'.';
+   break;
+  }
+ }
+}
+updatePowerSoundButton();
 function displayPowerSchedule(intervals,group,source){
  const now=new Date(),minute=now.getHours()*60+now.getMinutes();
  const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -440,6 +501,7 @@ function displayPowerSchedule(intervals,group,source){
  $('powerText').className='big '+(off?'bad':'good');
  $('powerSub').textContent='Група '+group+' · '+source;
  $('powerSchedule').textContent=intervals.length?'Відключення: '+times:'На сьогодні відключень за опублікованим графіком немає.';
+ checkPowerShutdownWarning(intervals,group);
 }
 async function loadPower(){
  const g=localStorage.getItem('powerGroup')||'1.1';
@@ -678,7 +740,7 @@ async function loadRegionAlerts(){
  }
 }
 
-loadWeather();loadPower();loadAlerts();loadRegionAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);setInterval(loadRegionAlerts,60*1000);
+loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loadPower();},15000);loadRegionAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);setInterval(loadRegionAlerts,60*1000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}
 </script>
 <script>
