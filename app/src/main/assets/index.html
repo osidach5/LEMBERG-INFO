@@ -622,39 +622,46 @@ function playAlertSound(kind='alarm'){
  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
 }
 function speakAlertAnnouncement(kind){
- if(!('speechSynthesis' in window))return;
  const phrases={
   alarm:'Повітряна тривога! Негайно прямуйте в укриття.',
   end:'Відбій повітряної тривоги. Бережіть себе.',
-  warning:'Заграли мопеди. Будьте уважні та перевірте офіційні повідомлення.'
+  warning:'Жовте попередження. Будьте уважні та перевірте офіційні повідомлення.'
  };
  const phrase=phrases[kind];if(!phrase)return;
+ // У WebView використовуємо системний Android TTS, щоб працював вибраний рушій RHVoice.
+ if(window.AndroidPower&&typeof window.AndroidPower.speakText==='function'){
+  try{window.AndroidPower.speakText(phrase);return;}
+  catch(e){console.warn('Android TTS для сповіщення недоступний:',e);}
+ }
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
  try{
-  window.speechSynthesis.cancel();
+  const synth=window.speechSynthesis;
+  synth.cancel();
   const utterance=new SpeechSynthesisUtterance(phrase);
   utterance.lang='uk-UA';utterance.rate=.92;utterance.pitch=1;utterance.volume=1;
-  const voices=window.speechSynthesis.getVoices();
-  const ukrainian=voices.find(v=>/^uk(-|_)/i.test(v.lang));
+  const ukrainian=synth.getVoices().find(v=>/^uk(-|_)/i.test(v.lang));
   if(ukrainian)utterance.voice=ukrainian;
-  window.speechSynthesis.speak(utterance);
+  synth.speak(utterance);
  }catch(e){console.warn('Голосове сповіщення недоступне',e);}
 }
 function testAlertAnnouncements(){
- if(!('speechSynthesis' in window)){alert('На цьому пристрої немає підтримки голосового синтезу.');return;}
- const phrases=[
-  'Перевірка повітряної тривоги. Негайно прямуйте в укриття.',
-  'Перевірка відбою повітряної тривоги. Бережіть себе.',
-  'Перевірка жовтого попередження. Заграли мопеди. Перевірте офіційні повідомлення.'
- ];
+ const testMessage='Перевірка голосових сповіщень LEMBERG-INFO. Повітряна тривога. Негайно прямуйте в укриття. Відбій повітряної тривоги. Бережіть себе. Перевірка жовтого попередження. Перевірте офіційні повідомлення.';
+ if(window.AndroidPower&&typeof window.AndroidPower.speakText==='function'){
+  try{window.AndroidPower.speakText(testMessage);return;}
+  catch(e){console.warn('Android TTS тест недоступний:',e);}
+ }
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+  alert('На цьому пристрої немає доступного синтезатора голосу. Перевірте RHVoice у налаштуваннях Android.');
+  return;
+ }
  try{
-  window.speechSynthesis.cancel();
-  phrases.forEach(phrase=>{
-   const utterance=new SpeechSynthesisUtterance(phrase);
-   utterance.lang='uk-UA';utterance.rate=.92;utterance.pitch=1;utterance.volume=1;
-   const voice=window.speechSynthesis.getVoices().find(v=>/^uk(-|_)/i.test(v.lang));
-   if(voice)utterance.voice=voice;
-   window.speechSynthesis.speak(utterance);
-  });
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const utterance=new SpeechSynthesisUtterance(testMessage);
+  utterance.lang='uk-UA';utterance.rate=.92;utterance.pitch=1;utterance.volume=1;
+  const voice=synth.getVoices().find(v=>/^uk(-|_)/i.test(v.lang));
+  if(voice)utterance.voice=voice;
+  synth.speak(utterance);
  }catch(e){console.warn('Перевірка голосу недоступна',e);alert('Не вдалося запустити перевірку голосу.');}
 }
 function notificationsEnabled(){return localStorage.getItem('soundNotifications')==='1';}
