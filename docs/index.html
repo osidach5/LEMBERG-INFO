@@ -105,8 +105,9 @@ function findTodaySchedule(obj,todayKey){
  const candidates=[];
  function walk(v){
   if(typeof v==='string'){
-   if(v.length<200000 && /Група\\s*\\d+\\.\\d+/i.test(v) && /\\d{1,2}:\\d{2}\\s*(?:до|[-–—])\\s*\\d{1,2}:\\d{2}/i.test(v)){
-    candidates.push({text:v,hasDate:v.includes(todayKey)});
+   const text=v.replace(/\\u003C/gi,'<').replace(/\\u003E/gi,'>').replace(/\\u0026/gi,'&');
+   if(text.length<200000 && /Група\s*\d+\.\d+/i.test(text) && /(?:Електроенергії\s+немає|немає\s+електроенергії|відключення|вимкнення)/i.test(text) && /\d{1,2}:\d{2}\s*(?:до|[-–—])\s*\d{1,2}:\d{2}/i.test(text)){
+    candidates.push({text,hasDate:text.includes(todayKey)});
    }
    return;
   }
