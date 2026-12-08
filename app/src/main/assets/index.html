@@ -718,10 +718,10 @@ async function loadAlerts(){
   if(j.error)throw new Error(j.error);
   const code=String(j.code||'').toUpperCase();
   const labels={
-   R:['ПОВІТРЯНА ТРИВОГА','bad'],
-   Y:['ЖОВТИЙ РІВЕНЬ ЗАГРОЗИ','unknown'],
+   R:['РАКЕТА · ПОВІТРЯНА ТРИВОГА','bad'],
+   Y:['ДРОН · ЗАГРОЗА БПЛА','unknown'],
    P:['ЧАСТКОВА ТРИВОГА','bad'],
-   N:['АКТИВНОЇ ТРИВОГИ НЕМАЄ','good']
+   N:['НЕМАЄ ТРИВОГИ','good']
   };
   handleAlertTransition(code);
   const result=labels[code];
@@ -749,7 +749,7 @@ async function loadRegionAlerts(){
   const active=data.regions.filter(x=>['R','Y','P'].includes(String(x.code??'').trim()));
   const priority={R:0,P:1,Y:2};
   const sorted=[...active].sort((a,b)=>(priority[a.code]??4)-(priority[b.code]??4)||a.region.localeCompare(b.region,'uk'));
-  const labels={R:'ПОВІТРЯНА ТРИВОГА',P:'ЧАСТКОВА · ОКРЕМІ РАЙОНИ',Y:'ПОПЕРЕДЖЕННЯ'};
+  const labels={R:'РАКЕТА',P:'ЧАСТКОВА · ОКРЕМІ РАЙОНИ',Y:'ДРОН'};
   const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   // Зберігаємо перший момент, коли застосунок побачив активну тривогу для регіону.
   // Це не підміняє офіційний час початку, якщо застосунок був закритий.
