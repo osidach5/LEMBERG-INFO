@@ -694,7 +694,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 })();
 </script>
 <script>
-/* Інформація про інтернет-провайдера та вимірювання швидкості завантаження. */
+/* Автоматичне оновлення провайдера та швидкості інтернету. */
 (function(){
  const provider=document.getElementById('netProvider');
  const speed=document.getElementById('netSpeed');
@@ -702,26 +702,32 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  const refresh=document.getElementById('netRefresh');
  if(!provider||!speed||!info||!refresh)return;
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ let testing=false;
  function networkHint(){
-  if(!connection)return 'Швидкість вимірюється тестовим завантаженням';
+  if(!connection)return 'Швидкість за останнім тестом';
   const parts=[];
-  if(connection.effectiveType)parts.push('Тип мережі: '+connection.effectiveType.toUpperCase());
-  if(Number.isFinite(connection.downlink))parts.push('Оцінка браузера: '+connection.downlink+' Мбіт/с');
-  return parts.join(' · ')||'Швидкість вимірюється тестом';
+  if(connection.effectiveType)parts.push(connection.effectiveType.toUpperCase());
+  if(Number.isFinite(connection.downlink))parts.push('оцінка браузера '+connection.downlink+' Мбіт/с');
+  return parts.join(' · ')||'Швидкість за останнім тестом';
  }
  async function loadProvider(){
+  if(!navigator.onLine){provider.textContent='Немає з’єднання';return;}
   try{
-   const response=await fetch('https://ipwho.is/',{cache:'no-store'});
+   const response=await fetch('https://ipwho.is/?t='+Date.now(),{cache:'no-store'});
    if(!response.ok)throw new Error('provider lookup failed');
    const data=await response.json();
    if(data.success===false)throw new Error(data.message||'lookup failed');
    provider.textContent=data.connection?.isp||data.connection?.org||'Не визначено';
    info.textContent=[data.connection?.type,data.city].filter(Boolean).join(' · ')||networkHint();
-  }catch(error){provider.textContent=navigator.onLine?'Не вдалося визначити':'Немає з’єднання';info.textContent=networkHint();}
+  }catch(error){
+   provider.textContent='Не вдалося визначити';
+   info.textContent='Перевірка провайдера тимчасово недоступна';
+  }
  }
  async function testSpeed(){
-  refresh.disabled=true;speed.textContent='Вимірюємо…';
-  if(!navigator.onLine){speed.textContent='Немає інтернету';refresh.disabled=false;return;}
+  if(testing||document.visibilityState==='hidden')return;
+  testing=true;refresh.disabled=true;speed.textContent='Вимірюємо…';
+  if(!navigator.onLine){speed.textContent='Немає інтернету';testing=false;refresh.disabled=false;return;}
   try{
    const bytes=1000000;
    const start=performance.now();
@@ -729,19 +735,28 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
    if(!response.ok)throw new Error('speed test unavailable');
    const data=await response.arrayBuffer();
    const seconds=(performance.now()-start)/1000;
-   const mbps=(data.byteLength*8/seconds/1000000);
+   const mbps=data.byteLength*8/seconds/1000000;
    if(!data.byteLength||!Number.isFinite(mbps))throw new Error('empty test');
    speed.textContent=mbps<10?mbps.toFixed(1)+' Мбіт/с':mbps.toFixed(0)+' Мбіт/с';
-   info.textContent='Результат тестового завантаження · '+networkHint();
+   info.textContent='Останній тест: '+new Date().toLocaleTimeString('uk-UA')+' · '+networkHint();
   }catch(error){
    speed.textContent=Number.isFinite(connection?.downlink)?connection.downlink+' Мбіт/с*':'Недоступно';
-   info.textContent=connection?.downlink?'*Оцінка браузера, не точний тест':'Не вдалося виконати тест швидкості';
-  }finally{refresh.disabled=false;}
+   info.textContent=connection?.downlink?'*Оцінка браузера · '+new Date().toLocaleTimeString('uk-UA'):'Тест швидкості недоступний';
+  }finally{testing=false;refresh.disabled=false;}
  }
- refresh.addEventListener('click',()=>{loadProvider();testSpeed();});
- loadProvider();testSpeed();
- if(connection)connection.addEventListener?.('change',()=>{info.textContent=networkHint();});
- window.addEventListener('online',()=>{loadProvider();testSpeed();});
- window.addEventListener('offline',()=>{provider.textContent='Немає з’єднання';speed.textContent='Офлайн';info.textContent='Перевірте підключення до інтернету';});
+ function updateAll(){loadProvider();testSpeed();}
+ refresh.addEventListener('click',updateAll);
+ updateAll();
+ // Провайдер перевіряється кожні 5 хвилин, швидкість — щохвилини.
+ setInterval(loadProvider,300000);
+ setInterval(testSpeed,60000);
+ if(connection)connection.addEventListener?.('change',()=>{info.textContent=networkHint();testSpeed();});
+ window.addEventListener('online',updateAll);
+ window.addEventListener('offline',()=>{
+  provider.textContent='Немає з’єднання';
+  speed.textContent='Офлайн';
+  info.textContent='Перевірте підключення до інтернету';
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateAll();});
 })();
 </script></body></html>
