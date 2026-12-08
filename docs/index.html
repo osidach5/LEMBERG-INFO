@@ -191,7 +191,7 @@ async function loadPower(){
  $('powerSchedule').textContent='Завантаження актуального графіка…';
  let officialError='';
  try{
-  const data=await requestPowerData('https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic');
+  const data=await requestPowerData(new URL('power-schedule.json',document.baseURI).href);
   const html=findTodaySchedule(data,dayLabel(0));
   if(html){
    const intervals=parseOfficialSchedule(html,g);
