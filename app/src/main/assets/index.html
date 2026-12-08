@@ -1020,6 +1020,13 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
   'Last Quarter':'🌗','Waning Crescent':'🌘'
  };
  const fmt=value=>value?new Date(value).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}):'немає цього дня';
+ let latestData=null;
+ function renderLiveState(){
+  if(!latestData)return;
+  const now=new Date(),rise=new Date(latestData.sunrise),set=new Date(latestData.sunset);
+  const state=now<rise?'Сонце ще не зійшло':now<set?'Сонце вже над горизонтом':'Сонце вже зайшло';
+  detailsEl.textContent=state+' · Місяць: схід '+fmt(latestData.moonrise)+' / захід '+fmt(latestData.moonset);
+ }
  async function updateAstro(){
   try{
    const url='https://api.sunrise-sunset.org/v2?lat=49.8397&lng=24.0297&date=today&tz=Europe%2FKyiv';
@@ -1027,15 +1034,14 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(data.error||!data.sunrise)throw new Error(data.message||'Немає астрономічних даних');
-   const now=new Date(),rise=new Date(data.sunrise),set=new Date(data.sunset);
-   const state=now<rise?'Сонце ще не зійшло':now<set?'Сонце вже над горизонтом':'Сонце вже зайшло';
+   latestData=data;
    sunEl.textContent='🌅 Схід '+fmt(data.sunrise);
    const phase=data.moon_phase||'';
    const phaseName=phaseNames[phase]||phase||'фаза невідома';
    const icon=phaseIcons[phase]||'🌙';
    const light=Number.isFinite(Number(data.moon_illumination))?Math.round(Number(data.moon_illumination))+'%':'—';
    moonEl.textContent=icon+' '+phaseName+' · '+light;
-   detailsEl.textContent=state+' · Місяць: схід '+fmt(data.moonrise)+' / захід '+fmt(data.moonset);
+   renderLiveState();
   }catch(error){
    sunEl.textContent='🌅 Схід сонця: —';
    moonEl.textContent='🌙 Місяць: —';
@@ -1045,6 +1051,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  }
  updateAstro();
  setInterval(updateAstro,30*60*1000);
+ setInterval(renderLiveState,60*1000);
 })();
 </script>
 </body></html>
