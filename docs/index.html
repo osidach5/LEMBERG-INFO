@@ -626,14 +626,9 @@ async function loadPower(){
    const data=await response.json();
    const html=findTodaySchedule(data,dayLabel(0));
    if(!html)throw new Error('Немає графіка на сьогодні у файлі сайту');
-   const groupText=String(html).replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ');
-   const safe=String(g).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\async function loadPower(){
- const g=localStorage.getItem('powerGroup')||'1.1';
- $('group').value=g;
- $('powerSchedule').textContent='Оновлення графіка…';
- let officialError='';
- try{');
-   if(!new RegExp('Група\\\\s*'+safe+'\\\\.?(?:\\\\s|$)','i').test(groupText))throw new Error('Групу '+g+' не знайдено');
+   const groupText=String(html).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+   const escapedGroup=String(g).split('.').join('\\.');
+   if(!new RegExp('Група\\s*'+escapedGroup+'\\.?(?:\\s|$)','i').test(groupText))throw new Error('Групу '+g+' не знайдено');
    const intervals=parseOfficialSchedule(html,g);
    displayPowerSchedule(intervals,g,'офіційний графік · копія для сайту');
    return;
