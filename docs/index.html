@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <section class="card wide radio-card modern-hits-card"><div class="section">🎧 СУЧАСНІ ХІТИ · ОНЛАЙН</div><div class="radio-title">Хіт FM — Сучасні хіти</div><div class="small">Офіційний онлайн-канал із сучасною українською та світовою музикою.</div><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:12px"><source src="https://online.hitfm.ua/HitFM_Top_HD" type="audio/aac">Ваш браузер не підтримує аудіоплеєр.</audio><a class="btn" href="https://www.hitfm.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Хіт FM ↗</a></section>
 <section class="card wide radio-card"><div class="section">🎉 ГУЛЯЙ РАДІО · ОНЛАЙН</div><div class="radio-title">Гуляй Радіо</div><div class="small">Українська музика та запальні хіти · прямий ефір.</div><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:12px"><source src="https://online.radioplayer.ua/GuliayRadio" type="audio/mpeg">Ваш браузер не підтримує аудіоплеєр.</audio><a class="btn" href="https://www.guliayradio.ua/" target="_blank" rel="noopener">Відкрити сайт Гуляй Радіо ↗</a></section>
 \n\n<section class="card wide"><div class="section">🌤 ПОГОДА · ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>—</b><span>—</span><span>—</span></div></div><div class="sun" id="sun">🌅 Схід сонця: завантаження…<br>🌇 Захід сонця: завантаження…</div></section>
-<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:23.04px">⚡</span><div><div class="big unknown" id="powerText">Стан уточнюється…</div><div class="small" id="powerSub">Джерело: Львівобленерго</div><div class="schedule-note" id="powerSchedule">Графік уточнюється…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><button class="btn" id="powerSoundButton" type="button" onclick="togglePowerSound()">🔕 Увімкнути звук за 5 хв до вимкнення</button><div class="small" id="powerSoundStatus">Звукове попередження працює, коли застосунок відкритий.</div><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
+<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:23.04px">⚡</span><div><div class="big unknown" id="powerText">Стан уточнюється…</div><div class="small" id="powerSub">Джерело: Львівобленерго</div><div class="schedule-note" id="powerSchedule">Графік уточнюється…</div><div class="power-graph-wrap" id="powerGraph"><div class="schedule-note">Завантажуємо погодинний графік…</div></div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><button class="btn" id="powerSoundButton" type="button" onclick="togglePowerSound()">🔕 Увімкнути звук за 5 хв до вимкнення</button><div class="small" id="powerSoundStatus">Звукове попередження працює, коли застосунок відкритий.</div><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
 </div><section class="card wide funny-forecast"><div class="section">🔮 ГУМОРИСТИЧНЕ ПЕРЕДБАЧЕННЯ</div><div class="forecast-time" id="funnyForecastTime">Зараз для вас є передбачення…</div><div class="forecast-joke" id="funnyForecast">Зірки радяться, а ми вже готуємо жарт.</div><div class="forecast-note">Оновлюється кожні 2 хвилини · лише для гарного настрою 😄</div></section>
 <div class="foot">LEMBERG INFO · Оновлення даних автоматично · Не є офіційним застосунком служб</div> 
 <script>
@@ -607,6 +607,11 @@ function displayPowerSchedule(intervals,group,source){
  $('powerText').className='big '+(off?'bad':'good');
  $('powerSub').textContent='Група '+group+' · '+source;
  $('powerSchedule').textContent=intervals.length?'Відключення: '+times:'На сьогодні відключень за опублікованим графіком немає.';
+ const graph=$('powerGraph');
+ if(graph){
+  const hours=Array.from({length:24},(_,h)=>intervals.some(x=>x.start<h*60+60&&x.end>h*60)?'off':'on');
+  graph.innerHTML='<div class="day-title">ПОГОДИННИЙ ГРАФІК · 00:00–24:00</div><div class="hours">'+hours.map((st,h)=>'<span class="hour '+st+'" title="'+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+(st==='off'?'Немає світла':'Світло є')+'"></span>').join('')+'</div><div class="ticks">'+Array.from({length:13},(_,i)=>'<span>'+String(i*2).padStart(2,'0')+'</span>').join('')+'</div><div class="legend-dots"><span><i class="dot" style="background:#20c982"></i> Світло є</span><span><i class="dot" style="background:#f05252"></i> Немає світла</span></div><div class="schedule-note">Дані: '+source+'. Години з частковим відключенням позначені червоним.</div>';
+ }
  checkPowerShutdownWarning(intervals,group);
 }
 async function loadPower(){
@@ -614,6 +619,26 @@ async function loadPower(){
  $('group').value=g;
  $('powerSchedule').textContent='Оновлення графіка…';
  let officialError='';
+ if(!(window.AndroidPower&&window.AndroidPower.fetchPower)){
+  try{
+   const response=await fetch('./power-schedule.json?updated='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   const html=findTodaySchedule(data,dayLabel(0));
+   if(!html)throw new Error('Немає графіка на сьогодні у файлі сайту');
+   const groupText=String(html).replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ');
+   const safe=String(g).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\async function loadPower(){
+ const g=localStorage.getItem('powerGroup')||'1.1';
+ $('group').value=g;
+ $('powerSchedule').textContent='Оновлення графіка…';
+ let officialError='';
+ try{');
+   if(!new RegExp('Група\\\\s*'+safe+'\\\\.?(?:\\\\s|$)','i').test(groupText))throw new Error('Групу '+g+' не знайдено');
+   const intervals=parseOfficialSchedule(html,g);
+   displayPowerSchedule(intervals,g,'офіційний графік · копія для сайту');
+   return;
+  }catch(e){officialError=String(e&&e.message?e.message:e).slice(0,110);}
+ }
  try{
   const data=await requestPowerData('https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic');
   const html=findTodaySchedule(data,dayLabel(0));
