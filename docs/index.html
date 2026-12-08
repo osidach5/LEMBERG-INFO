@@ -131,64 +131,93 @@ function parseOfficialSchedule(html,group){
  }
  return intervals;
 }
-async function requestPowerData(url){
+async function requestPowerRaw(url){
  if(window.AndroidPower&&window.AndroidPower.fetchPower){
   return await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{window.onNativePowerResponse=null;reject(new Error('Час очікування відповіді вичерпано'));},20000);
    window.onNativePowerResponse=(status,body)=>{
     clearTimeout(timer);window.onNativePowerResponse=null;
     if(status<200||status>=300){reject(new Error(status?'HTTP '+status:body||'Помилка мережі'));return;}
-    try{resolve(JSON.parse(body));}catch(e){reject(new Error('Некоректна відповідь API'));}
+    resolve(body);
    };
    window.AndroidPower.fetchPower(url);
   });
  }
  const response=await fetch(url,{cache:'no-store'});
  if(!response.ok)throw new Error('HTTP '+response.status);
- return await response.json();
+ return await response.text();
+}
+async function requestPowerData(url){
+ const body=await requestPowerRaw(url);
+ try{return JSON.parse(body);}catch(e){throw new Error('Некоректна відповідь API');}
+}
+function parseGpvSchedule(html){
+ try{
+  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/[\\s\\u00a0]+/g,' ');
+  const start=text.indexOf('Сьогодні,');
+  if(start<0)return null;
+  const end=text.indexOf('Завтра,',start);
+  const section=text.slice(start,end<0?start+1200:end);
+  const date=new Date();
+  const expected=date.getDate()+' '+months[date.getMonth()];
+  if(!section.slice(0,100).includes(expected))return null;
+  const intervals=[],re=/(\\d{1,2}:\\d{2})\\s*[–—-]\\s*(\\d{1,2}:\\d{2})/g;
+  let m;
+  while((m=re.exec(section))!==null){
+   const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
+   const a=sh*60+sm,b=eh*60+em;
+   if(sh<24&&sm<60&&eh<=24&&em<60&&b>a)intervals.push({start:a,end:b});
+  }
+  if(intervals.length||/без відключень/i.test(section))return intervals;
+  return null;
+ }catch(e){return null;}
+}
+function displayPowerSchedule(intervals,group,source){
+ const now=new Date(),minute=now.getHours()*60+now.getMinutes();
+ const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ const times=intervals.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', ');
+ const off=intervals.some(x=>minute>=x.start&&minute<x.end);
+ $('powerText').textContent=off?'Електроенергії немає за графіком':'Світло є за графіком';
+ $('powerText').className='big '+(off?'bad':'good');
+ $('powerSub').textContent='Група '+group+' · '+source;
+ $('powerSchedule').textContent=intervals.length?'Відключення: '+times:'На сьогодні відключень за опублікованим графіком немає.';
 }
 async function loadPower(){
  const g=localStorage.getItem('powerGroup')||'1.1';
  $('group').value=g;
- $('powerSchedule').textContent='Завантаження годин відключень…';
+ $('powerSchedule').textContent='Завантаження актуального графіка…';
+ let officialError='';
  try{
-  const url='https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
-  const data=await requestPowerData(url);
-  const todayKey=dayLabel(0);
-  const html=findTodaySchedule(data,todayKey);
-  const intervals=parseOfficialSchedule(html,g);
-  if(!html){
-   $('powerText').textContent='Графік на сьогодні ще не опублікований';
-   $('powerText').className='big unknown';
-   $('powerSub').textContent='Група '+g+' · Дані API Львівобленерго';
-   $('powerSchedule').textContent='Актуальний графік ще не надійшов від оператора.';
+  const data=await requestPowerData('https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic');
+  const html=findTodaySchedule(data,dayLabel(0));
+  if(html){
+   const intervals=parseOfficialSchedule(html,g);
+   if(intervals.length){
+    displayPowerSchedule(intervals,g,'офіційний API Львівобленерго');
+    return;
+   }
+  }
+  officialError='Офіційний API не повернув розклад';
+ }catch(e){officialError=String(e&&e.message?e.message:e).slice(0,90);}
+ try{
+  const safeGroup=String(g).match(/^[1-6]\\.[1-2]$/)?g:'1.1';
+  const html=await requestPowerRaw('https://gpv-ua.com/lvivska-oblast/'+safeGroup);
+  const intervals=parseGpvSchedule(html);
+  if(intervals!==null){
+   displayPowerSchedule(intervals,g,'резервне джерело GPV-ua · звіряйте з офіційним графіком');
    return;
   }
-  const updated=(html.match(/Інформація\s+станом\s+на\s+(\d{1,2}:\d{2}\s+\d{2}\.\d{2}\.\d{4})/i)||[])[1];
-  if(!intervals.length){
-   $('powerText').textContent='Немає даних для групи '+g;
-   $('powerText').className='big unknown';
-   $('powerSub').textContent='Перевірте номер групи та офіційний графік Львівобленерго';
-   $('powerSchedule').textContent='Не вдалося знайти години для цієї групи.'+(updated?' Оновлено: '+updated+'.':'');
-   return;
-  }
-  const now=new Date(),minute=now.getHours()*60+now.getMinutes();
-  const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-  const times=intervals.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', ');
-  const off=intervals.some(x=>minute>=x.start&&minute<x.end);
-  $('powerText').textContent=off?'Електроенергії немає за графіком':'Світло є за графіком';
-  $('powerText').className='big '+(off?'bad':'good');
-  $('powerSub').textContent='Група '+g+' · Графік на '+todayKey+(updated?' · станом на '+updated:' · API Львівобленерго');
-  $('powerSchedule').textContent='Відключення: '+times;
+  throw new Error('На сторінці резервного джерела не знайдено графік на сьогодні');
  }catch(e){
-  const detail=String(e&&e.message?e.message:e).slice(0,150);
-  $('powerText').textContent='Помилка завантаження';
+  $('powerText').textContent='Не вдалося завантажити графік';
   $('powerText').className='big unknown';
-  $('powerSub').textContent='Не вдалося отримати офіційні дані: '+detail;
-  $('powerSchedule').textContent='Перевірте підключення до інтернету або відкрийте офіційний графік Львівобленерго.';
-  console.error('LEO official API error:',e);
+  $('powerSub').textContent='Офіційний API: '+officialError;
+  $('powerSchedule').textContent='Резервне джерело також недоступне. Відкрийте офіційний графік Львівобленерго.';
+  console.error('LEMBERG-INFO power sources error:',e);
  }
 }
+
 async function loadAlerts(){
  const endpoint='https://rough-cake-141alemberg-info-alerts.osidach5.workers.dev/alerts';
  try{
