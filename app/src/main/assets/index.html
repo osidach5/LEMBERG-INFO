@@ -15,29 +15,42 @@
 </div><div class="foot">LEMBERG INFO · Оновлення даних автоматично · Не є офіційним застосунком служб</div>
 <script>
 const $=id=>document.getElementById(id);
-// Стрічка новин: Львівщина, Україна та світ через RSS Google News.
+// Стрічка новин: офіційні RSS-джерела через CORS-проксі.
 const newsFeeds=[
- {name:'ЛЬВІВЩИНА',url:'https://news.google.com/rss/search?q='+encodeURIComponent('Львів OR Львівщина')+'&hl=uk&gl=UA&ceid=UA:uk'},
- {name:'УКРАЇНА',url:'https://news.google.com/rss/search?q='+encodeURIComponent('Україна')+'&hl=uk&gl=UA&ceid=UA:uk'},
- {name:'СВІТ',url:'https://news.google.com/rss/search?q='+encodeURIComponent('світ міжнародні новини')+'&hl=uk&gl=UA&ceid=UA:uk'}
+ {name:'ЛЬВІВЩИНА',url:'https://suspilne.media/rss/all.rss',local:true},
+ {name:'УКРАЇНА',url:'https://www.pravda.com.ua/rss/view_news/'},
+ {name:'СВІТ',url:'https://feeds.bbci.co.uk/news/world/rss.xml'}
 ];
+async function fetchNewsFeed(feed){
+ const response=await fetch('https://proxy.cors.dev/'+feed.url,{cache:'no-store'});
+ if(!response.ok)throw new Error(feed.name+' HTTP '+response.status);
+ const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
+ if(xml.querySelector('parsererror'))throw new Error(feed.name+' XML parse error');
+ const entries=[...xml.querySelectorAll('item')].map(item=>({
+  title:(item.querySelector('title')?.textContent||'').trim(),
+  url:(item.querySelector('link')?.textContent||item.querySelector('guid')?.textContent||'').trim()
+ })).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+ if(!entries.length)throw new Error(feed.name+' has no entries');
+ if(feed.local){
+  const local=entries.filter(item=>/львів|львівщин|львівськ|дрогобич|стрий|самбір|червоноград|шептицьк|золочів|яворів|борислав|трускавець|мостиськ|пустомит|кам’янка-бузьк/i.test(item.title));
+  return (local.length?local:entries.slice(0,5)).slice(0,7).map(item=>({...item,category:feed.name+(local.length?'':' · РЕГІОНИ')}));
+ }
+ return entries.slice(0,7).map(item=>({...item,category:feed.name}));
+}
 async function loadNews(){
  const track=$('newsTrack');if(!track)return;
- try{
-  const results=await Promise.all(newsFeeds.map(async feed=>{
-   const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url);
-   const response=await fetch(api,{cache:'no-store'});if(!response.ok)throw new Error('RSS '+response.status);
-   const data=await response.json();if(data.status!=='ok'||!Array.isArray(data.items))throw new Error('RSS feed unavailable');
-   return data.items.slice(0,7).map(item=>({category:feed.name,title:String(item.title||'').replace(/<[^>]*>/g,'').trim(),url:item.link||''})).filter(x=>x.title&&x.url.startsWith('http'));
-  }));
-  const items=results.flat();if(!items.length)throw new Error('No news items');
-  const html=items.map(item=>'<a class="news-item" href="'+item.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><b>['+item.category+']</b> '+item.title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>').join('');
-  track.innerHTML=html+html;
-  $('newsUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
- }catch(error){
-  track.innerHTML='<span class="news-item">Не вдалося завантажити стрічку новин. Перевірте підключення до інтернету.</span>';
-  $('newsUpdated').textContent='НЕМАЄ ЗВ’ЯЗКУ';console.warn('News feed error',error);
+ const results=await Promise.allSettled(newsFeeds.map(fetchNewsFeed));
+ const items=results.flatMap((result,index)=>result.status==='fulfilled'?result.value:[{category:newsFeeds[index].name,title:'Джерело тимчасово недоступне',url:''}]);
+ const valid=items.filter(item=>item.url);
+ if(!valid.length){
+  track.innerHTML='<span class="news-item">Новинні джерела тимчасово недоступні. Спробуємо оновити автоматично.</span>';
+  $('newsUpdated').textContent='ОЧІКУЄМО ДАНІ';
+  console.warn('News feeds unavailable',results.map((r,i)=>({feed:newsFeeds[i].name,error:r.reason?.message})));
+  return;
  }
+ const html=items.map(item=>item.url?'<a class="news-item" href="'+item.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><b>['+item.category+']</b> '+item.title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>':'<span class="news-item"><b>['+item.category+']</b> '+item.title+'</span>').join('');
+ track.innerHTML=html+html;
+ $('newsUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 loadNews();setInterval(loadNews,15*60*1000);
 
