@@ -100,13 +100,7 @@
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">—</div><div class="outfit"><b id="feelsNow">Відчувається як —°</b><span id="outfitAdvice">—</span></div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
 <section class="card countdown"><div class="countdown-title">🎄 ДО НОВОГО РОКУ</div><div class="countdown-sub">Залишилося часу</div><div class="countdown-values"><div class="countdown-unit"><span class="countdown-number" id="nyDays">—</span><span class="countdown-label">днів</span></div><div class="countdown-unit"><span class="countdown-number" id="nyHours">—</span><span class="countdown-label">годин</span></div><div class="countdown-unit"><span class="countdown-number" id="nyMinutes">—</span><span class="countdown-label">хвилин</span></div><div class="countdown-unit"><span class="countdown-number" id="nySeconds">—</span><span class="countdown-label">секунд</span></div></div></section>
 <section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:24.48px">🛡️</span><div><div class="big unknown" id="alertText">Перевіряємо…</div><div class="small" id="alertSub">Дані alerts.in.ua</div></div></div><div class="small" style="margin-top:5.6px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button> <button class="btn" id="notifyButton" onclick="enableNotifications()">🔔 Увімкнути звукові сповіщення</button> <button class="btn" onclick="playAlertSound('alarm')">🔊 Перевірити сирену</button> <button class="btn" onclick="testAlertAnnouncements()">🗣️ Перевірити голосові оголошення</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe>
-<div class="region-alerts" aria-live="polite">
- <div class="region-alerts-head"><div class="region-alerts-title">🇺🇦 ПОВІТРЯНІ ТРИВОГИ ПО ВСІЙ УКРАЇНІ</div><div class="region-alerts-meta" id="regionsUpdated">Оновлення…</div></div>
- <div class="region-alerts-summary" id="regionsSummary">Завантажуємо статуси регіонів…</div>
- <div class="region-alert-legend"><span><i class="dot red-dot"></i><b>Червоний</b> — повітряна тривога</span><span><i class="dot yellow-dot"></i><b>Жовтий</b> — попередження</span><span><i class="dot orange-dot"></i><b>Часткова</b> — тривога в окремих районах</span></div>
- <div class="region-alerts-list" id="regionAlertsList"><div class="region-alerts-meta">Отримуємо дані alerts.in.ua…</div></div>
- <div class="region-alerts-meta" style="margin-top:8px">⏱ Тривалість рахується від першого виявлення застосунком і може бути меншою за фактичну. Сірий статус означає, що API не надає інформації. Перевіряйте офіційні сповіщення.</div>
-</div></section>
+</section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
 <section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio id="radioWebPlayer" class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div id="nativeRadioControls" style="display:none"><button class="btn" onclick="radioNativePlay()">▶ Слухати</button><button class="btn" onclick="radioNativePause()">Ⅱ Пауза</button><button class="btn" onclick="radioNativeStop()">■ Зупинити</button><div class="small" id="nativeRadioStatus">Керування фоновим радіо Android</div></div><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>
 <section class="card wide radio-card modern-hits-card"><div class="section">🎧 СУЧАСНІ ХІТИ · ОНЛАЙН</div><div class="radio-title">Хіт FM — Сучасні хіти</div><div class="small">Офіційний онлайн-канал із сучасною українською та світовою музикою.</div><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:12px"><source src="https://online.hitfm.ua/HitFM_Top_HD" type="audio/aac">Ваш браузер не підтримує аудіоплеєр.</audio><a class="btn" href="https://www.hitfm.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Хіт FM ↗</a></section>
@@ -738,54 +732,7 @@ async function loadAlerts(){
  }
 }
 
-async function loadRegionAlerts(){
- const endpoint='https://rough-cake-141alemberg-info-alerts.osidach5.workers.dev/alerts/regions';
- const list=$('regionAlertsList');
- try{
-  const response=await fetch(endpoint,{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
-  if(data.error||!Array.isArray(data.regions))throw new Error(data.error||'Некоректні дані');
-  const active=data.regions.filter(x=>['R','Y','P'].includes(String(x.code??'').trim()));
-  const priority={R:0,P:1,Y:2};
-  const sorted=[...active].sort((a,b)=>(priority[a.code]??4)-(priority[b.code]??4)||a.region.localeCompare(b.region,'uk'));
-  const labels={R:'РАКЕТА',P:'ЧАСТКОВА · ОКРЕМІ РАЙОНИ',Y:'ДРОН'};
-  const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  // Зберігаємо перший момент, коли застосунок побачив активну тривогу для регіону.
-  // Це не підміняє офіційний час початку, якщо застосунок був закритий.
-  let alertStarts={};
-  try{alertStarts=JSON.parse(localStorage.getItem('regionAlertStarts')||'{}')||{};}catch(_){alertStarts={};}
-  const now=Date.now(), activeNames=new Set();
-  const durationText=ms=>{
-   const minutes=Math.max(0,Math.floor(ms/60000));
-   const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60),mins=minutes%60;
-   return (days?days+' д ':'')+(hours?hours+' год ':'')+mins+' хв';
-  };
-  sorted.forEach(item=>{
-   const key=String(item.region??'');
-   activeNames.add(key);
-   if(!Number.isFinite(Number(alertStarts[key])))alertStarts[key]=now;
-  });
-  Object.keys(alertStarts).forEach(key=>{if(!activeNames.has(key))delete alertStarts[key];});
-  try{localStorage.setItem('regionAlertStarts',JSON.stringify(alertStarts));}catch(_){}
-  list.innerHTML=sorted.length?sorted.map(item=>{
-   const code=String(item.code??'').trim();
-   const color=({R:'red',P:'orange',Y:'yellow'}[code]||'gray');
-   const label=labels[code]||'НЕВІДОМО';
-   const elapsed=durationText(now-Number(alertStarts[String(item.region??'')]||now));
-   return '<div class="region-alert-row '+color+'"><span class="region-alert-dot"></span><span class="region-alert-name">'+safe(item.region)+'</span><span class="region-alert-state">'+label+'<br><b>⏱ '+elapsed+'</b></span></div>';
-  }).join(''):'<div class="region-alerts-meta">Наразі активних тривог і попереджень немає.</div>';
-  $('regionsSummary').textContent='Активні попередження: '+active.length+' із '+data.regions.length+' регіонів · тривога: '+data.regions.filter(x=>x.code==='R').length+' · часткова: '+data.regions.filter(x=>x.code==='P').length+' · жовта: '+data.regions.filter(x=>x.code==='Y').length;
-  $('regionsUpdated').textContent='Оновлено: '+(data.updated?new Date(data.updated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
- }catch(error){
-  $('regionsSummary').textContent='Не вдалося отримати загальний список тривог.';
-  $('regionsUpdated').textContent='Помилка оновлення';
-  list.innerHTML='<div class="region-alert-error">Немає відповіді від alerts.in.ua. Перевірте інтернет та офіційні сповіщення.</div>';
-  console.error('LEMBERG-INFO regions error:',error);
- }
-}
-
-loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loadPower();},15000);loadRegionAlerts();setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);setInterval(loadRegionAlerts,60*1000);
+loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loadPower();},15000);setInterval(loadWeather,15*60*1000);setInterval(loadPower,60*1000);setInterval(loadAlerts,60*1000);
 </script>
 <script>
 /* Оновлення сходу та заходу сонця окремо від основного годинника. */
