@@ -60,7 +60,7 @@ function updateHoliday(){
  entries.push(...details);
  if(!details.length)entries.push('Церковні та інші календарі: для цієї дати локальний перелік ще доповнюється.');
  if(!civic.length)entries.push('Державні свята України: окремої дати в цьому переліку немає.');
- $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\\n'+entries.map(x=>'• '+x).join('\\n');
+ $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
 updateHoliday();setInterval(updateHoliday,60000);
 function code(c){if(c===0)return ['☀️','Ясно'];if(c<=2)return ['🌤️','Мінлива хмарність'];if(c===3)return ['☁️','Хмарно'];if(c<=48)return ['🌫️','Туман'];if(c<=67)return ['🌧️','Дощ'];if(c<=77)return ['❄️','Сніг'];if(c<=82)return ['🌦️','Злива'];if(c<=86)return ['🌨️','Снігопад'];return ['⛈️','Гроза'];}
@@ -168,7 +168,7 @@ function parseGpvSchedule(html,group){
   const expected='на сьогодні, '+date.getDate()+' '+months[date.getMonth()];
   if(!text.toLowerCase().includes(expected.toLowerCase()))return null;
   const safe=String(group).replace('.','\\.');
-  const rowRe=new RegExp('(?:^|\\n)\\s*'+safe+'\\s+([^\\n]+)','m');
+  const rowRe=new RegExp('(?:^|\n)\\s*'+safe+'\\s+([^\n]+)','m');
   const row=text.match(rowRe);
   if(!row)return null;
   const intervals=[],re=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g;
