@@ -76,14 +76,14 @@ function parseOfficialPowerText(value){
 function extractOfficialGraphImage(obj){
  const strings=extractOfficialStrings(obj),candidates=[];
  for(const value of strings){
-  const html=String(value).replace(/\\\\\//g,'/');
+  const html=String(value);
   let m;const imgRe=/<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi;
   while((m=imgRe.exec(html))!==null)candidates.push(m[1]);
-  const urlRe=/(https?:\\/\\/[^\\s"'<>]+\\.(?:png|jpe?g|webp)(?:\\?[^\\s"'<>]*)?)/gi;
+  const urlRe=/(https:\/\/[^\s"'<>]+?\.(?:png|jpe?g|webp)(?:\?[^\s"'<>]*)?)/gi;
   while((m=urlRe.exec(html))!==null)candidates.push(m[1]);
  }
  for(let src of candidates){
-  src=src.trim().replace(/&amp;/g,'&');
+  src=src.trim().replace(/&amp;/g,'&').replace(/\\\//g,'/');
   if(src.startsWith('//'))src='https:'+src;
   else if(src.startsWith('/'))src='https://poweron.loe.lviv.ua'+src;
   if(/^https:\/\//i.test(src))return src;
