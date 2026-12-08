@@ -105,7 +105,7 @@
  <div class="region-alerts-summary" id="regionsSummary">Завантажуємо статуси регіонів…</div>
  <div class="region-alert-legend"><span><i class="dot red-dot"></i><b>Червоний</b> — повітряна тривога</span><span><i class="dot yellow-dot"></i><b>Жовтий</b> — попередження</span><span><i class="dot orange-dot"></i><b>Часткова</b> — тривога в окремих районах</span></div>
  <div class="region-alerts-list" id="regionAlertsList"><div class="region-alerts-meta">Отримуємо дані alerts.in.ua…</div></div>
- <div class="region-alerts-meta" style="margin-top:8px">Сірий статус означає, що API не надає інформації. Перевіряйте офіційні сповіщення.</div>
+ <div class="region-alerts-meta" style="margin-top:8px">⏱ Тривалість рахується від першого виявлення застосунком і може бути меншою за фактичну. Сірий статус означає, що API не надає інформації. Перевіряйте офіційні сповіщення.</div>
 </div></section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
 <section class="card wide radio-card"><div class="section">🎵 RADIO RELAX · ОНЛАЙН</div><div class="radio-title">Radio Relax</div><div class="small">Легке та спокійне радіо · прямий ефір</div><audio id="radioWebPlayer" class="radio-player" controls preload="none" playsinline><source src="https://online.radiorelax.ua/RadioRelax" type="audio/mpeg">Ваш браузер не підтримує відтворення аудіо.</audio><div id="nativeRadioControls" style="display:none"><button class="btn" onclick="radioNativePlay()">▶ Слухати</button><button class="btn" onclick="radioNativePause()">Ⅱ Пауза</button><button class="btn" onclick="radioNativeStop()">■ Зупинити</button><div class="small" id="nativeRadioStatus">Керування фоновим радіо Android</div></div><div class="small">Натисніть ▶, щоб почати слухати. Для відтворення потрібне підключення до інтернету.</div><a class="btn" href="https://www.radiorelax.ua/online/" target="_blank" rel="noopener">Відкрити офіційний плеєр Radio Relax ↗</a></section>
@@ -751,11 +751,29 @@ async function loadRegionAlerts(){
   const sorted=[...active].sort((a,b)=>(priority[a.code]??4)-(priority[b.code]??4)||a.region.localeCompare(b.region,'uk'));
   const labels={R:'ПОВІТРЯНА ТРИВОГА',P:'ЧАСТКОВА · ОКРЕМІ РАЙОНИ',Y:'ПОПЕРЕДЖЕННЯ'};
   const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  // Зберігаємо перший момент, коли застосунок побачив активну тривогу для регіону.
+  // Це не підміняє офіційний час початку, якщо застосунок був закритий.
+  let alertStarts={};
+  try{alertStarts=JSON.parse(localStorage.getItem('regionAlertStarts')||'{}')||{};}catch(_){alertStarts={};}
+  const now=Date.now(), activeNames=new Set();
+  const durationText=ms=>{
+   const minutes=Math.max(0,Math.floor(ms/60000));
+   const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60),mins=minutes%60;
+   return (days?days+' д ':'')+(hours?hours+' год ':'')+mins+' хв';
+  };
+  sorted.forEach(item=>{
+   const key=String(item.region??'');
+   activeNames.add(key);
+   if(!Number.isFinite(Number(alertStarts[key])))alertStarts[key]=now;
+  });
+  Object.keys(alertStarts).forEach(key=>{if(!activeNames.has(key))delete alertStarts[key];});
+  try{localStorage.setItem('regionAlertStarts',JSON.stringify(alertStarts));}catch(_){}
   list.innerHTML=sorted.length?sorted.map(item=>{
    const code=String(item.code??'').trim();
    const color=({R:'red',P:'orange',Y:'yellow'}[code]||'gray');
    const label=labels[code]||'НЕВІДОМО';
-   return '<div class="region-alert-row '+color+'"><span class="region-alert-dot"></span><span class="region-alert-name">'+safe(item.region)+'</span><span class="region-alert-state">'+label+'</span></div>';
+   const elapsed=durationText(now-Number(alertStarts[String(item.region??'')]||now));
+   return '<div class="region-alert-row '+color+'"><span class="region-alert-dot"></span><span class="region-alert-name">'+safe(item.region)+'</span><span class="region-alert-state">'+label+'<br><b>⏱ '+elapsed+'</b></span></div>';
   }).join(''):'<div class="region-alerts-meta">Наразі активних тривог і попереджень немає.</div>';
   $('regionsSummary').textContent='Активні попередження: '+active.length+' із '+data.regions.length+' регіонів · тривога: '+data.regions.filter(x=>x.code==='R').length+' · часткова: '+data.regions.filter(x=>x.code==='P').length+' · жовта: '+data.regions.filter(x=>x.code==='Y').length;
   $('regionsUpdated').textContent='Оновлено: '+(data.updated?new Date(data.updated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
