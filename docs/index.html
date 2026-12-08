@@ -5,10 +5,14 @@
 .news-ticker{display:flex;align-items:center;gap:0;overflow:hidden;margin:0 0 9px;border:1px solid #8b6725;border-radius:12px;background:linear-gradient(90deg,#42240e,#152c53 24%,#0b2048);box-shadow:0 4px 14px #020b2070;min-height:46px}.news-label{flex:0 0 auto;background:#f0b83f;color:#1b1b1b;font-size:12px;font-weight:900;padding:14px 12px;letter-spacing:.4px}.news-window{overflow:hidden;white-space:nowrap;flex:1;min-width:0}.news-track{display:inline-flex;align-items:center;gap:34px;padding-left:100%;animation:newsScroll 180s linear infinite}.news-window:hover .news-track{animation-play-state:paused}.news-item{display:inline-flex;align-items:center;gap:8px;color:#f4f7ff;text-decoration:none;font-size:13px;font-weight:650}.news-item:before{content:'◆';font-size:8px;color:#ffd477}.news-item:hover{text-decoration:underline;color:#ffe08a}.news-state{flex:0 0 auto;color:#d9e5fa;font-size:10px;padding:0 9px}@keyframes newsScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.news-track{animation:none;padding-left:10px;white-space:normal}.news-window{white-space:normal}}
 
 .losses-ticker{display:flex;align-items:center;gap:0;overflow:hidden;margin:0 0 9px;border:1px solid #754052;border-radius:12px;background:linear-gradient(90deg,#421b2b,#152c53 35%,#0b2048);box-shadow:0 4px 14px #020b2070;min-height:46px}.losses-label{flex:0 0 auto;background:#a8324d;color:#fff;font-size:12px;font-weight:900;padding:14px 12px;letter-spacing:.3px}.losses-window{overflow:hidden;white-space:nowrap;flex:1;min-width:0}.losses-track{display:inline-flex;align-items:center;gap:30px;padding-left:100%;animation:lossesScroll 180s linear infinite}.losses-window:hover .losses-track{animation-play-state:paused}.losses-item{display:inline-flex;align-items:center;gap:7px;color:#f4f7ff;font-size:13px;font-weight:700;white-space:nowrap}.losses-item:before{content:'◆';font-size:8px;color:#ffb5c5}.losses-item b{color:#ffd7a1}.losses-updated{flex:0 0 auto;color:#d9e5fa;font-size:10px;padding:0 9px}@keyframes lossesScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.losses-track{animation:none;padding-left:10px;white-space:normal}.losses-window{white-space:normal}}
+
+.telegram-ticker{display:flex;align-items:center;overflow:hidden;margin:0 0 9px;border:1px solid #286b70;border-radius:12px;background:linear-gradient(90deg,#103f49,#152c53 38%,#0b2048);box-shadow:0 4px 14px #020b2070;min-height:46px}.telegram-label{flex:0 0 auto;background:#168b82;color:#fff;font-size:12px;font-weight:900;padding:14px 12px;letter-spacing:.3px}.telegram-window{overflow:hidden;white-space:nowrap;flex:1;min-width:0}.telegram-track{display:inline-flex;align-items:center;gap:32px;padding-left:100%;animation:telegramScroll 180s linear infinite}.telegram-window:hover .telegram-track{animation-play-state:paused}.telegram-item{display:inline-flex;align-items:center;gap:8px;color:#f4f7ff;text-decoration:none;font-size:13px;font-weight:650}.telegram-item:before{content:'◆';font-size:8px;color:#65d9cc}.telegram-item b{color:#8ce8de}.telegram-item:hover{color:#b9fff5;text-decoration:underline}.telegram-state{flex:0 0 auto;color:#d9e5fa;font-size:10px;padding:0 9px}@keyframes telegramScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.telegram-track{animation:none;padding-left:10px;white-space:normal}.telegram-window{white-space:normal}}
 </style></head><body>
 <div class="news-ticker" role="region" aria-label="Стрічка новин"><div class="news-label">🔴 НОВИНИ</div>
 <div class="news-window"><div class="news-track" id="newsTrack"><span class="news-item">Завантаження новин Львова, України та світу…</span></div></div><div class="news-state" id="newsUpdated">LIVE</div></div>
 <div class="losses-ticker" role="region" aria-label="Орієнтовні втрати противника"><div class="losses-label">🇺🇦 ВТРАТИ ВОРОГА</div><div class="losses-window"><div class="losses-track" id="lossesTrack"><span class="losses-item">Станом на 08.12.2026</span><span class="losses-item">Особовий склад: <b>1 674 637 (+1 853)</b></span><span class="losses-item">Танки: <b>12 548 (+5)</b></span><span class="losses-item">Бойові броньовані машини: <b>26 133 (+10)</b></span><span class="losses-item">Артилерійські системи: <b>53 440 (+72)</b></span><span class="losses-item">Засоби ППО: <b>1 804 (+2)</b></span><span class="losses-item">БПЛА оперативно-тактичного рівня: <b>637 927 (+1 306)</b></span><span class="losses-item">Автотехніка та автоцистерни: <b>187 228 (+638)</b></span><span class="losses-item">Дані Генерального штабу ЗСУ · орієнтовні</span></div></div><div class="losses-updated">08.12.2026</div></div>
+
+<div class="telegram-ticker" role="region" aria-label="Новини з публічних Telegram-каналів Львівщини"><div class="telegram-label">📢 TELEGRAM · ЛЬВІВЩИНА</div><div class="telegram-window"><div class="telegram-track" id="telegramTrack"><span class="telegram-item">Завантаження дописів із публічних каналів Львівщини…</span></div></div><div class="telegram-state" id="telegramUpdated">LIVE</div></div>
 <div class="grid">
 <section class="card clock"><div class="date" id="date">Завантаження дати…</div><div class="holiday" id="holiday"></div><div class="time" id="time">--:--</div><div class="sun" id="sun">Схід — · Захід —</div></section>
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">Завантаження погоди…</div><div class="outfit"><b id="feelsNow">Відчувається як —°</b><span id="outfitAdvice">Підбираємо одяг за погодою…</span></div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
@@ -57,6 +61,37 @@ async function loadNews(){
  $('newsUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 loadNews();setInterval(loadNews,15*60*1000);
+
+// Публічні Telegram-канали Львівщини через RSSHub. Приватні канали не читаються.
+const telegramChannels=[
+ {name:'ЛЬВІВСЬКА МІСЬКА РАДА',user:'lviv_adm'},
+ {name:'ЛЬВІВСЬКА ОВА',user:'kozytskyy_maksym_official'},
+ {name:'ЛЬВІВИЧ',user:'lvivych'}
+];
+async function fetchTelegramChannel(channel){
+ const feed='https://rsshub.app/telegram/channel/'+encodeURIComponent(channel.user);
+ const response=await fetch('https://proxy.cors.dev/'+feed,{cache:'no-store'});
+ if(!response.ok)throw new Error(channel.user+' HTTP '+response.status);
+ const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
+ if(xml.querySelector('parsererror'))throw new Error(channel.user+' XML parse error');
+ return [...xml.querySelectorAll('item')].slice(0,8).map(item=>({
+  channel:channel.name,
+  title:(item.querySelector('title')?.textContent||item.querySelector('description')?.textContent||'Новий допис').replace(/\\s+/g,' ').trim(),
+  url:(item.querySelector('link')?.textContent||'').trim()
+ })).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+}
+async function loadTelegramNews(){
+ const track=$('telegramTrack');if(!track)return;
+ const results=await Promise.allSettled(telegramChannels.map(fetchTelegramChannel));
+ const items=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
+ if(!items.length){track.innerHTML='<span class="telegram-item">Стрічка Telegram тимчасово недоступна. Спробуємо оновити автоматично.</span>';$('telegramUpdated').textContent='ОЧІКУЄМО ДАНІ';return;}
+ const safe=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const html=items.map(item=>'<a class="telegram-item" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer"><b>['+safe(item.channel)+']</b> '+safe(item.title)+'</a>').join('');
+ track.innerHTML=html+html;
+ $('telegramUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+}
+loadTelegramNews();setInterval(loadTelegramNews,10*60*1000);
+
 
 function renderDailyAdvice(){
  const d=new Date();
