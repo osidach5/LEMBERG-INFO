@@ -7,6 +7,17 @@
 .losses-ticker{display:flex;align-items:center;gap:0;overflow:hidden;margin:0 0 9px;border:1px solid #754052;border-radius:12px;background:linear-gradient(90deg,#421b2b,#152c53 35%,#0b2048);box-shadow:0 4px 14px #020b2070;min-height:46px}.losses-label{flex:0 0 auto;background:#a8324d;color:#fff;font-size:12px;font-weight:900;padding:14px 12px;letter-spacing:.3px}.losses-window{overflow:hidden;white-space:nowrap;flex:1;min-width:0}.losses-track{display:inline-flex;align-items:center;gap:30px;padding-left:100%;animation:lossesScroll 180s linear infinite}.losses-window:hover .losses-track{animation-play-state:paused}.losses-item{display:inline-flex;align-items:center;gap:7px;color:#f4f7ff;font-size:13px;font-weight:700;white-space:nowrap}.losses-item:before{content:'◆';font-size:8px;color:#ffb5c5}.losses-item b{color:#ffd7a1}.losses-updated{flex:0 0 auto;color:#d9e5fa;font-size:10px;padding:0 9px}@keyframes lossesScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.losses-track{animation:none;padding-left:10px;white-space:normal}.losses-window{white-space:normal}}
 
 .telegram-ticker{display:flex;align-items:center;overflow:hidden;margin:0 0 9px;border:1px solid #286b70;border-radius:12px;background:linear-gradient(90deg,#103f49,#152c53 38%,#0b2048);box-shadow:0 4px 14px #020b2070;min-height:46px}.telegram-label{flex:0 0 auto;background:#168b82;color:#fff;font-size:12px;font-weight:900;padding:14px 12px;letter-spacing:.3px}.telegram-window{overflow:hidden;white-space:nowrap;flex:1;min-width:0}.telegram-track{display:inline-flex;align-items:center;gap:32px;padding-left:100%;animation:telegramScroll 1200s linear infinite}.telegram-window:hover .telegram-track{animation-play-state:paused}.telegram-item{display:inline-flex;align-items:center;gap:8px;color:#f4f7ff;text-decoration:none;font-size:13px;font-weight:650}.telegram-item:before{content:'◆';font-size:8px;color:#65d9cc}.telegram-item b{color:#8ce8de}.telegram-item:hover{color:#b9fff5;text-decoration:underline}.telegram-state{flex:0 0 auto;color:#d9e5fa;font-size:10px;padding:0 9px}@keyframes telegramScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media(prefers-reduced-motion:reduce){.telegram-track{animation:none;padding-left:10px;white-space:normal}.telegram-window{white-space:normal}}
+
+/* Android ROCK 2: readable multi-line news list for 720px-wide display */
+@media screen and (max-width: 800px){
+ .news-ticker{display:flex;flex-wrap:wrap;align-items:stretch;min-height:0;}
+ .news-label{padding:12px 14px;}
+ .news-state{margin-left:auto;display:flex;align-items:center;}
+ .news-window{flex:0 0 100%;width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;white-space:normal;-webkit-overflow-scrolling:touch;}
+ .news-track{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;animation:none;transform:none;}
+ .news-item{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4;padding:9px 11px;border-top:1px solid #ffffff20;font-size:14px;}
+ .news-item:before{margin-right:7px;}
+}
 </style></head><body>
 <div class="news-ticker" role="region" aria-label="Стрічка новин"><div class="news-label">🔴 НОВИНИ</div>
 <div class="news-window"><div class="news-track" id="newsTrack"><span class="news-item">Завантаження новин Львова, України та світу…</span></div></div><div class="news-state" id="newsUpdated">LIVE</div></div>
@@ -58,7 +69,7 @@ async function loadNews(){
   return;
  }
  const html=items.map(item=>item.url?'<a class="news-item" href="'+item.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><b>['+item.category+']</b> '+item.title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>':'<span class="news-item"><b>['+item.category+']</b> '+item.title+'</span>').join('');
- track.innerHTML=html+html;
+ track.innerHTML=html;
  $('newsUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 loadNews();setInterval(loadNews,15*60*1000);
