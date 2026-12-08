@@ -98,7 +98,9 @@ async function fetchTelegramChannel(channel){
 async function loadTelegramNews(){
  const track=$('telegramTrack');if(!track)return;
  const results=await Promise.allSettled(telegramChannels.map(fetchTelegramChannel));
- const rawItems=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);\n const seenUrls=new Set();\n const items=rawItems.filter(item=>{const key=String(item.url||'').split('?')[0].replace(/\\/$/,'');if(!key||seenUrls.has(key))return false;seenUrls.add(key);return true;});
+ const rawItems=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
+  const seenUrls=new Set();
+  const items=rawItems.filter(item=>{const key=String(item.url||'').split('?')[0].replace(/\/$/,'');if(!key||seenUrls.has(key))return false;seenUrls.add(key);return true;});
  if(!items.length){track.innerHTML='<span class="telegram-item">Стрічка Telegram тимчасово недоступна. Спробуємо оновити автоматично.</span>';$('telegramUpdated').textContent='ОЧІКУЄМО ДАНІ';return;}
  const safe=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const html=items.map(item=>'<a class="telegram-item" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer"><b>['+safe(item.channel)+']</b> '+safe(item.title)+'</a>').join('');
