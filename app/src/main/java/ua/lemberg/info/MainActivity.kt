@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
@@ -72,7 +73,31 @@ class MainActivity : Activity() {
         manager.notify(kind.hashCode(), notification)
     }
 
+    private fun controlRadio(action: String) {
+        val intent = Intent(this, RadioPlaybackService::class.java).setAction(action)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && action != RadioPlaybackService.ACTION_STOP) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    }
+
     inner class NativePowerBridge(private val web: WebView) {
+        @JavascriptInterface
+        fun startRadio() {
+            runOnUiThread { controlRadio(RadioPlaybackService.ACTION_PLAY) }
+        }
+
+        @JavascriptInterface
+        fun pauseRadio() {
+            runOnUiThread { controlRadio(RadioPlaybackService.ACTION_PAUSE) }
+        }
+
+        @JavascriptInterface
+        fun stopRadio() {
+            runOnUiThread { controlRadio(RadioPlaybackService.ACTION_STOP) }
+        }
+
         @JavascriptInterface
         fun enableNotifications() {
             runOnUiThread {
