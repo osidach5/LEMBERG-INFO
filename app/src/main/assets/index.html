@@ -914,6 +914,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  const caption=document.getElementById('cuteGalleryCaption');
  if(!img||!caption)return;
  const photos=[
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Carpathians%20landscape.jpg',name:'Українські Карпати · фото Ircha86 · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Carpathians_landscape.jpg'},
   {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten.jpg',name:'Cute kitten · public domain',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten.jpg'},
   {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Kittens_(1).jpg',name:'Kittens · public domain',source:'https://commons.wikimedia.org/wiki/File:Kittens_(1).jpg'},
   {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Tiny_Kitten.jpg',name:'Tiny Kitten · CC0',source:'https://commons.wikimedia.org/wiki/File:Tiny_Kitten.jpg'},
@@ -931,7 +932,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
   next.referrerPolicy='no-referrer';
   next.onload=()=>{
    img.src=photo.url;
-   img.alt='Миле кошеня — '+photo.name;
+   img.alt=(photo.name.includes('Карпати')?'Карпатські гори':'Миле кошеня — '+photo.name);
    caption.innerHTML='🐾 '+photo.name+' · <a href="'+photo.source+'" target="_blank" rel="noopener">джерело та ліцензія</a> · змінюється кожні 10 хвилин';
    img.classList.remove('changing');
   };
