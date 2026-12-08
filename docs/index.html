@@ -58,7 +58,7 @@ async function loadNews(){
   return;
  }
  const html=items.map(item=>item.url?'<a class="news-item" href="'+item.url.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><b>['+item.category+']</b> '+item.title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</a>':'<span class="news-item"><b>['+item.category+']</b> '+item.title+'</span>').join('');
- track.innerHTML=html+html;
+ track.innerHTML=html;
  $('newsUpdated').textContent='ОНОВЛЕНО '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
 }
 loadNews();setInterval(loadNews,15*60*1000);
