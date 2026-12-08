@@ -515,7 +515,7 @@ function checkPowerShutdownWarning(intervals,group){
    powerLastAlertKey=key;
    localStorage.setItem('powerLastAlertKey',key);
    const time=String(Math.floor(start/60)).padStart(2,'0')+':'+String(start%60).padStart(2,'0');
-   speakPowerMessage('Увага! Через п’ять хвилин буде відключення електроенергії. За графіком відключення почнеться о '+time+'.');
+   speakPowerMessage('Увага! Через п’ять хвилин буде відключення електроенергії. За графіком відключення почнеться о '+time+'. Світла нема — кіна не буде! Заряджай телефон, шукай павербанк і тримайся!');
    $('powerSoundStatus').textContent='🔊 Голосове попередження: через 5 хвилин відключення, о '+time+'.';
    break;
   }
