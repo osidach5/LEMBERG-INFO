@@ -9,7 +9,7 @@
 <section class="card wide"><div class="section">ПОВІТРЯНА БЕЗПЕКА · ЛЬВІВСЬКА ОБЛАСТЬ</div><div class="status" style="margin-top:8px"><span style="font-size:34px">🛡️</span><div><div class="big unknown" id="alertText">Перевірка статусу…</div><div class="small" id="alertSub">Отримання даних alerts.in.ua</div></div></div><div class="small" style="margin-top:7px">Статус оновлюється автоматично. Дані alerts.in.ua можуть затримуватися; у разі загрози виконуйте офіційні сповіщення.</div><div class="btn-row"><a class="btn" href="https://alerts.in.ua/" target="_blank" rel="noopener">alerts.in.ua ↗</a><a class="btn" href="https://map.ukrainealarm.com/" target="_blank" rel="noopener">Відкрити карту окремо ↗</a><button class="btn" onclick="loadAlerts()">Оновити статус</button></div><iframe class="mapframe" src="https://map.ukrainealarm.com/" title="Інтерактивна карта повітряних тривог України" loading="lazy" referrerpolicy="no-referrer"></iframe></section>
 <section class="card wide"><div class="metrics"><div class="metric"><span class="small">Відчувається</span><b id="feels">—°</b></div><div class="metric"><span class="small">Вітер</span><b id="wind">— м/с</b></div><div class="metric"><span class="small">Вологість</span><b id="humidity">—%</b></div></div></section>
 <section class="card wide"><div class="section">ПРОГНОЗ</div><div id="forecast"><div class="forecast"><b>Завантаження…</b><span>—</span><span>—</span></div></div></section>
-<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Перевірка стану електроенергії…</div><div class="small" id="powerSub">Перевірка офіційних даних Львівобленерго</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
+<section class="card wide"><div class="section">ЕЛЕКТРОЕНЕРГІЯ · ЛЬВІВОБЛЕНЕРГО <button class="refresh" onclick="loadPower()">⟳</button></div><div class="status"><span style="font-size:32px">⚡</span><div><div class="big unknown" id="powerText">Перевірка стану електроенергії…</div><div class="small" id="powerSub">Перевірка офіційних даних Львівобленерго</div><div class="schedule-note" id="powerSchedule">Очікування актуального графіка…</div></div></div><a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Офіційний графік Львівобленерго ↗</a><button class="btn" onclick="toggleSettings()">⚙ Налаштування групи</button><div class="settings" id="settings"><label class="small">Група відключень (наприклад, 3.2)</label><input id="group" placeholder="Введіть свою групу" maxlength="5"><button class="btn" onclick="saveSettings()">Зберегти</button><div class="small">Група зберігається лише на цьому телефоні.</div></div></section>
 </div><div class="foot">LEMBERG INFO · Оновлення даних автоматично · Не є офіційним застосунком служб</div>
 <script>
 const $=id=>document.getElementById(id);const lat=49.8397,lon=24.0297;const days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
@@ -150,6 +150,7 @@ async function requestPowerData(url){
 async function loadPower(){
  const g=localStorage.getItem('powerGroup')||'1.1';
  $('group').value=g;
+ $('powerSchedule').textContent='Завантаження годин відключень…';
  try{
   const url='https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
   const data=await requestPowerData(url);
@@ -160,24 +161,31 @@ async function loadPower(){
    $('powerText').textContent='Графік на сьогодні ще не опублікований';
    $('powerText').className='big unknown';
    $('powerSub').textContent='Група '+g+' · Дані API Львівобленерго';
+   $('powerSchedule').textContent='Актуальний графік ще не надійшов від оператора.';
    return;
   }
+  const updated=(html.match(/Інформація\s+станом\s+на\s+(\d{1,2}:\d{2}\s+\d{2}\.\d{2}\.\d{4})/i)||[])[1];
   if(!intervals.length){
    $('powerText').textContent='Немає даних для групи '+g;
    $('powerText').className='big unknown';
    $('powerSub').textContent='Перевірте номер групи та офіційний графік Львівобленерго';
+   $('powerSchedule').textContent='Не вдалося знайти години для цієї групи.'+(updated?' Оновлено: '+updated+'.':'');
    return;
   }
   const now=new Date(),minute=now.getHours()*60+now.getMinutes();
+  const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  const times=intervals.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', ');
   const off=intervals.some(x=>minute>=x.start&&minute<x.end);
   $('powerText').textContent=off?'Електроенергії немає за графіком':'Світло є за графіком';
   $('powerText').className='big '+(off?'bad':'good');
-  $('powerSub').textContent='Група '+g+' · Графік на '+todayKey+' · Оновлення з API Львівобленерго';
+  $('powerSub').textContent='Група '+g+' · Графік на '+todayKey+(updated?' · станом на '+updated:' · API Львівобленерго');
+  $('powerSchedule').textContent='Відключення: '+times;
  }catch(e){
   const detail=String(e&&e.message?e.message:e).slice(0,150);
   $('powerText').textContent='Помилка завантаження';
   $('powerText').className='big unknown';
   $('powerSub').textContent='Не вдалося отримати офіційні дані: '+detail;
+  $('powerSchedule').textContent='Перевірте підключення до інтернету або відкрийте офіційний графік Львівобленерго.';
   console.error('LEO official API error:',e);
  }
 }
