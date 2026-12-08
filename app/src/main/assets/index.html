@@ -38,6 +38,10 @@
 .region-alert-row.yellow{border-color:#ffcf5488}.region-alert-row.yellow .region-alert-dot{background:#ffcf54}
 .region-alert-row.gray .region-alert-dot{background:#8491a8}
 .region-alert-error{font-size:12px;color:#ffbd45;padding:8px 0}
+.region-alert-legend{display:flex;flex-wrap:wrap;gap:7px 14px;margin:8px 0 12px;color:#dceaff;font-size:10px;line-height:1.35}
+.region-alert-legend span{display:inline-flex;align-items:center;gap:5px}
+.region-alert-legend .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+.region-alert-legend .red-dot{background:#ff4c4c}.region-alert-legend .yellow-dot{background:#ffcf54}.region-alert-legend .orange-dot{background:#ff963d}
 @media(max-width:420px){.region-alerts{padding:9px}.region-alerts-list{grid-template-columns:1fr}.region-alert-row{padding:7px 8px}.region-alert-state{font-size:9px}}
 </style></head><body><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 <div class="news-ticker" role="region" aria-label="Стрічка новин"><div class="news-label">🔴 НОВИНИ</div>
@@ -56,6 +60,7 @@
 <div class="region-alerts" aria-live="polite">
  <div class="region-alerts-head"><div class="region-alerts-title">🇺🇦 ПОВІТРЯНІ ТРИВОГИ ПО ВСІЙ УКРАЇНІ</div><div class="region-alerts-meta" id="regionsUpdated">Оновлення…</div></div>
  <div class="region-alerts-summary" id="regionsSummary">Завантажуємо статуси регіонів…</div>
+ <div class="region-alert-legend"><span><i class="dot red-dot"></i><b>Червоний</b> — повітряна тривога</span><span><i class="dot yellow-dot"></i><b>Жовтий</b> — попередження</span><span><i class="dot orange-dot"></i><b>Часткова</b> — тривога в окремих районах</span></div>
  <div class="region-alerts-list" id="regionAlertsList"><div class="region-alerts-meta">Отримуємо дані alerts.in.ua…</div></div>
  <div class="region-alerts-meta" style="margin-top:8px">Сірий статус означає, що API не надає інформації. Перевіряйте офіційні сповіщення.</div>
 </div></section>
@@ -741,17 +746,17 @@ async function loadRegionAlerts(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(data.error||!Array.isArray(data.regions))throw new Error(data.error||'Некоректні дані');
-  const active=data.regions.filter(x=>['R','Y','P'].includes(x.code));
-  const priority={R:0,P:1,Y:2,N:3};
-  const sorted=[...data.regions].sort((a,b)=>(priority[a.code]??4)-(priority[b.code]??4)||a.region.localeCompare(b.region,'uk'));
-  const labels={R:'ТРИВОГА',P:'ЧАСТКОВА',Y:'ПОПЕРЕДЖЕННЯ',N:'НЕМАЄ ДАНИХ',' ':'НЕМАЄ ДАНИХ'};
+  const active=data.regions.filter(x=>['R','Y','P'].includes(String(x.code??'').trim()));
+  const priority={R:0,P:1,Y:2};
+  const sorted=[...active].sort((a,b)=>(priority[a.code]??4)-(priority[b.code]??4)||a.region.localeCompare(b.region,'uk'));
+  const labels={R:'ПОВІТРЯНА ТРИВОГА',P:'ЧАСТКОВА · ОКРЕМІ РАЙОНИ',Y:'ПОПЕРЕДЖЕННЯ'};
   const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  list.innerHTML=sorted.map(item=>{
-   const code=String(item.code??' ').trim();
-   const color=({R:'red',P:'orange',Y:'yellow',N:'gray'}[code]||'gray');
+  list.innerHTML=sorted.length?sorted.map(item=>{
+   const code=String(item.code??'').trim();
+   const color=({R:'red',P:'orange',Y:'yellow'}[code]||'gray');
    const label=labels[code]||'НЕВІДОМО';
    return '<div class="region-alert-row '+color+'"><span class="region-alert-dot"></span><span class="region-alert-name">'+safe(item.region)+'</span><span class="region-alert-state">'+label+'</span></div>';
-  }).join('');
+  }).join(''):'<div class="region-alerts-meta">Наразі активних тривог і попереджень немає.</div>';
   $('regionsSummary').textContent='Активні попередження: '+active.length+' із '+data.regions.length+' регіонів · тривога: '+data.regions.filter(x=>x.code==='R').length+' · часткова: '+data.regions.filter(x=>x.code==='P').length+' · жовта: '+data.regions.filter(x=>x.code==='Y').length;
   $('regionsUpdated').textContent='Оновлено: '+(data.updated?new Date(data.updated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
  }catch(error){
