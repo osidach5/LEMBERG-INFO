@@ -38,7 +38,7 @@ class MainActivity : Activity() {
                 try {
                     val parsed = URL(url)
                     require(parsed.protocol == "https" && parsed.host == "api.loe.lviv.ua" &&
-                        parsed.path == "/api/menus") { "Недозволена адреса запиту" }
+                        ((parsed.host == "api.loe.lviv.ua" && parsed.path == "/api/menus") ||\n                        (parsed.host == "gpv-ua.com" && parsed.path.matches(Regex("^/lvivska-oblast/[1-6]\\\\.[1-2]$")))) { "Недозволена адреса запиту" }
                     connection = (parsed.openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
                         connectTimeout = 15000
