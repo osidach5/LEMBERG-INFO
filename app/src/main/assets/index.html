@@ -41,6 +41,15 @@
 .region-alert-legend .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
 .region-alert-legend .red-dot{background:#ff4c4c}.region-alert-legend .yellow-dot{background:#ffcf54}.region-alert-legend .orange-dot{background:#ff963d}
 @media(max-width:420px){.region-alerts{padding:9px}.region-alerts-list{grid-template-columns:1fr}.region-alert-row{padding:7px 8px}.region-alert-state{font-size:9px}}
+
+/* Няшна галерея внизу сторінки */
+.cute-gallery{margin-top:12px;padding:12px;background:linear-gradient(145deg,#18366a,#0b2048);border:1px solid #5577a9;border-radius:16px;text-align:center;box-shadow:0 5px 16px #020b2080}
+.cute-gallery-title{font-size:14px;font-weight:800;color:#ffe3a6;margin-bottom:9px}
+.cute-gallery-image{display:block;width:100%;height:220px;object-fit:cover;border-radius:12px;background:#071a3b;border:1px solid #ffffff35;opacity:1;transition:opacity .35s ease}
+.cute-gallery-image.changing{opacity:.25}
+.cute-gallery-caption{font-size:10px;color:#c5d8f5;margin-top:8px;line-height:1.4}
+.cute-gallery-caption a{color:#ffe3a6}
+
 </style></head><body><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <div class="losses-ticker" role="region" aria-label="Орієнтовні втрати противника"><div class="losses-label">🇺🇦 ВТРАТИ ВОРОГА</div><div class="losses-window"><div class="losses-track" id="lossesTrack"><span class="losses-item">Станом на 08.12.2026</span><span class="losses-separator"> · </span><span class="losses-item">Особовий склад: <b>1 674 637 (+1 853)</b></span><span class="losses-separator"> · </span><span class="losses-item">Танки: <b>12 548 (+5)</b></span><span class="losses-separator"> · </span><span class="losses-item">Бойові броньовані машини: <b>26 133 (+10)</b></span><span class="losses-separator"> · </span><span class="losses-item">Артилерійські системи: <b>53 440 (+72)</b></span><span class="losses-separator"> · </span><span class="losses-item">Засоби ППО: <b>1 804 (+2)</b></span><span class="losses-separator"> · </span><span class="losses-item">БПЛА оперативно-тактичного рівня: <b>637 927 (+1 306)</b></span><span class="losses-separator"> · </span><span class="losses-item">Автотехніка та автоцистерни: <b>187 228 (+638)</b></span><span class="losses-separator"> · </span><span class="losses-item">Дані Генерального штабу ЗСУ · орієнтовні</span></div></div><div class="losses-updated">08.12.2026</div></div>
@@ -883,4 +892,50 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  });
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateAll();});
 })();
-</script></body></html>
+</script>
+<section class="cute-gallery wide" id="cuteGallery" aria-label="Няшна картинка">
+ <div class="cute-gallery-title">🐾 НЯШНА ХВИЛИНКА 💛</div>
+ <img class="cute-gallery-image" id="cuteGalleryImage" alt="Миле кошеня" loading="lazy" referrerpolicy="no-referrer">
+ <div class="cute-gallery-caption" id="cuteGalleryCaption">Фото з Wikimedia Commons · змінюється кожні 10 хвилин</div>
+</section>
+<script>
+/* Зміна зображень з Wikimedia Commons кожні 10 хвилин. */
+(function(){
+ const img=document.getElementById('cuteGalleryImage');
+ const caption=document.getElementById('cuteGalleryCaption');
+ if(!img||!caption)return;
+ const photos=[
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten.jpg',name:'Cute kitten · public domain',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Kittens_(1).jpg',name:'Kittens · public domain',source:'https://commons.wikimedia.org/wiki/File:Kittens_(1).jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Tiny_Kitten.jpg',name:'Tiny Kitten · CC0',source:'https://commons.wikimedia.org/wiki/File:Tiny_Kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Exploring_kitten.jpg',name:'Exploring kitten · public domain',source:'https://commons.wikimedia.org/wiki/File:Exploring_kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten!.jpg',name:'Cute kitten · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten!.jpg'}
+ ];
+ let current=-1;
+ function showPhoto(){
+  const slot=Math.floor(Date.now()/600000)%photos.length;
+  if(slot===current)return;
+  current=slot;
+  const photo=photos[slot];
+  img.classList.add('changing');
+  const next=new Image();
+  next.referrerPolicy='no-referrer';
+  next.onload=()=>{
+   img.src=photo.url;
+   img.alt='Миле кошеня — '+photo.name;
+   caption.innerHTML='🐾 '+photo.name+' · <a href="'+photo.source+'" target="_blank" rel="noopener">джерело та ліцензія</a> · змінюється кожні 10 хвилин';
+   img.classList.remove('changing');
+  };
+  next.onerror=()=>{
+   current=-1;
+   caption.textContent='Не вдалося завантажити фото. Перевірте інтернет.';
+   img.classList.remove('changing');
+  };
+  next.src=photo.url;
+ }
+ showPhoto();
+ setInterval(showPhoto,30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')showPhoto();});
+})();
+</script>
+</body></html>
