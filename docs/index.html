@@ -107,10 +107,10 @@ function findTodaySchedule(obj,todayKey){
   if(!v||found)return;
   if(Array.isArray(v)){for(const x of v)walk(x);return;}
   if(typeof v!=='object')return;
-  const html=typeof v.rawHtml==='string'?v.rawHtml:'';
-  const mobile=typeof v.rawMobileHtml==='string'?v.rawMobileHtml:'';
-  const candidate=html||mobile;
-  if(candidate && candidate.includes(todayKey)){found=candidate;return;}
+  const candidates=[v.rawHtml,v.rawMobileHtml].filter(x=>typeof x==='string'&&x.length);
+  for(const candidate of candidates){
+   if(candidate.includes(todayKey)){found=candidate;return;}
+  }
   for(const x of Object.values(v))walk(x);
  }
  walk(obj);
