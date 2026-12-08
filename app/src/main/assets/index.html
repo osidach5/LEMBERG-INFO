@@ -154,7 +154,7 @@ async function requestPowerData(url){
 function parseGpvSchedule(html){
  try{
   const doc=new DOMParser().parseFromString(String(html||''),'text/html');
-  const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/[\\s\\u00a0]+/g,' ');
+  const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/[\s\u00a0]+/g,' ');
   const start=text.indexOf('Сьогодні,');
   if(start<0)return null;
   const end=text.indexOf('Завтра,',start);
@@ -162,7 +162,7 @@ function parseGpvSchedule(html){
   const date=new Date();
   const expected=date.getDate()+' '+months[date.getMonth()];
   if(!section.slice(0,100).includes(expected))return null;
-  const intervals=[],re=/(\\d{1,2}:\\d{2})\\s*[–—-]\\s*(\\d{1,2}:\\d{2})/g;
+  const intervals=[],re=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g;
   let m;
   while((m=re.exec(section))!==null){
    const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
