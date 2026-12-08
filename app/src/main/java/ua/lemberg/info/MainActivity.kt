@@ -1,6 +1,14 @@
 package ua.lemberg.info
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -17,6 +25,7 @@ class MainActivity : Activity() {
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        createNotificationChannels()
         val web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -28,7 +37,56 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val alarm = NotificationChannel("lemberg_alerts", "Повітряна тривога та відбій", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Звукові сповіщення про тривогу та відбій у Львівській області"
+                enableVibration(true)
+                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+            }
+            val reminder = NotificationChannel("lemberg_reminders", "Хвилина мовчання", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Щоденне нагадування о 09:00"
+                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+            }
+            manager.createNotificationChannel(alarm)
+            manager.createNotificationChannel(reminder)
+        }
+    }
+
+    private fun postLocalNotification(title: String, body: String, kind: String) {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = if (kind == "silence") "lemberg_reminders" else "lemberg_alerts"
+        val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, channel)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }.setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .build()
+        manager.notify(kind.hashCode(), notification)
+    }
+
     inner class NativePowerBridge(private val web: WebView) {
+        @JavascriptInterface
+        fun enableNotifications() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun showNotification(title: String, body: String, kind: String) {
+            runOnUiThread { postLocalNotification(title, body, kind) }
+        }
+
         @JavascriptInterface
         fun fetchPower(url: String) {
             networkExecutor.execute {
