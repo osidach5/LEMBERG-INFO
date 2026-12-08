@@ -133,6 +133,24 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun speakText(message: String) {
+            runOnUiThread {
+                val cleanMessage = message.trim()
+                if (cleanMessage.isEmpty()) return@runOnUiThread
+                if (ttsReady) {
+                    textToSpeech?.speak(
+                        cleanMessage,
+                        TextToSpeech.QUEUE_FLUSH,
+                        null,
+                        "lemberg-power-alert"
+                    )
+                } else {
+                    pendingSpeech = cleanMessage
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun fetchPower(url: String) {
             networkExecutor.execute {
                 var status = 0
