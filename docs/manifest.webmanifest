@@ -1,0 +1,20 @@
+{
+  "name": "LEMBERG-INFO",
+  "short_name": "LEMBERG",
+  "description": "Погода, повітряні тривоги та електроенергія Львівщини",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06183b",
+  "theme_color": "#071a43",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
