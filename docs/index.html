@@ -20,7 +20,7 @@
 <div class="telegram-ticker" role="region" aria-label="Новини з публічних Telegram-каналів Львівщини"><div class="telegram-label">📢 TELEGRAM · ЛЬВІВЩИНА</div><div class="telegram-window"><div class="telegram-track" id="telegramTrack"><span class="telegram-item">Оновлення дописів…</span></div></div><div class="telegram-state" id="telegramUpdated">LIVE</div></div>
 <section class="card clock-top"><div class="date" id="date">—</div><div class="time" id="time">--:--</div><div class="holiday" id="holiday"></div><div class="sun" id="sun">Схід — · Захід —</div></section>
 
-<section class="card wide christmas-music"><div class="section">🎄 НОВОРІЧНА МЕЛОДІЯ</div><div class="small">Тиха авторська мелодія з ніжними дзвіночками для зимового настрою.</div><button class="btn" id="christmasMusicButton" type="button" aria-pressed="false">🔊 Увімкнути мелодію</button><div class="small" id="christmasMusicStatus">Мелодія вимкнена · натисніть кнопку, щоб увімкнути</div></section>
+<section class="card wide christmas-music"><div class="section">🎄 НОВОРІЧНА ПІСНЯ «НОВИЙ РІК У НАШ ДІМ»</div><div class="small">Тепла святкова пісня з чоловічим вокалом.</div><button class="btn" id="christmasMusicButton" type="button" aria-pressed="false">▶ Увімкнути пісню</button><div class="small" id="christmasMusicStatus">Пісня вимкнена · натисніть кнопку, щоб слухати</div></section>
 <div class="grid">
 <section class="card weather"><div><div id="city">📍 Львів</div><div class="weather-icon" id="wicon">🌤️</div><div class="temp" id="temp">—°</div><div class="desc" id="wdesc">—</div><div class="outfit"><b id="feelsNow">Відчувається як —°</b><span id="outfitAdvice">—</span></div></div><div class="small" id="wupdate">Дані Open-Meteo</div></section>
 <section class="card countdown"><div class="countdown-title">🎄 ДО НОВОГО РОКУ</div><div class="countdown-sub">Залишилося часу</div><div class="countdown-values"><div class="countdown-unit"><span class="countdown-number" id="nyDays">—</span><span class="countdown-label">днів</span></div><div class="countdown-unit"><span class="countdown-number" id="nyHours">—</span><span class="countdown-label">годин</span></div><div class="countdown-unit"><span class="countdown-number" id="nyMinutes">—</span><span class="countdown-label">хвилин</span></div><div class="countdown-unit"><span class="countdown-number" id="nySeconds">—</span><span class="countdown-label">секунд</span></div></div></section>
@@ -660,49 +660,37 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 })();
 </script>
 <script>
-/* Авторська новорічна мелодія: синтезовані дзвіночки без зовнішніх аудіофайлів. */
+/* Новорічна пісня з MP3-файлу в репозиторії LEMBERG-INFO. */
 (function(){
  const button=document.getElementById('christmasMusicButton');
  const status=document.getElementById('christmasMusicStatus');
  if(!button||!status)return;
- let context=null,source=null,gain=null;
- function makeMelody(){
-  const sampleRate=context.sampleRate,duration=18,length=Math.floor(sampleRate*duration);
-  const buffer=context.createBuffer(1,length,sampleRate),data=buffer.getChannelData(0);
-  const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,880,987.77,783.99,698.46,659.25,587.33];
-  const beat=duration/notes.length;
-  for(let n=0;n<notes.length;n++){
-   const start=Math.floor(n*beat*sampleRate),freq=notes[n],noteLength=beat*.82;
-   for(let k=0;k<Math.floor(noteLength*sampleRate)&&start+k<length;k++){
-    const t=k/sampleRate,envelope=Math.exp(-5.2*t)*(1-Math.exp(-95*t));
-    const bell=(Math.sin(2*Math.PI*freq*t)+.42*Math.sin(2*Math.PI*freq*2.01*t)+.18*Math.sin(2*Math.PI*freq*3.9*t));
-    data[start+k]+=bell*envelope*.12;
-   }
-  }
-  return buffer;
- }
+ const player=new Audio('https://osidach5.github.io/LEMBERG-INFO/%D0%9D%D0%BE%D0%B2%D0%B8%D0%B9%20%D1%80%D1%96%D0%BA%20%D1%83%20%D0%BD%D0%B0%D1%88%20%D0%B4%D1%96%D0%BC.mp3');
+ player.loop=true;
+ player.preload='none';
+ player.volume=.65;
+ player.playsInline=true;
  async function start(){
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass){status.textContent='На цьому пристрої аудіо не підтримується.';return;}
   try{
-   if(!context)context=new AudioContextClass();
-   if(context.state==='suspended')await context.resume();
-   if(!source){
-    source=context.createBufferSource();source.buffer=makeMelody();source.loop=true;
-    gain=context.createGain();gain.gain.value=.22;
-    source.connect(gain);gain.connect(context.destination);source.start();
-   }
-   button.textContent='🔇 Вимкнути мелодію';button.setAttribute('aria-pressed','true');
-   status.textContent='🎶 Новорічна мелодія грає тихо та повторюється';
-  }catch(error){console.error('Не вдалося запустити мелодію',error);status.textContent='Не вдалося запустити звук. Спробуйте ще раз.';}
+   await player.play();
+   button.textContent='Ⅱ Вимкнути пісню';
+   button.setAttribute('aria-pressed','true');
+   status.textContent='🎶 «Новий рік у наш дім» · пісня відтворюється';
+  }catch(error){
+   console.error('Не вдалося відтворити новорічну пісню:',error);
+   status.textContent='Не вдалося завантажити пісню. Перевірте інтернет і спробуйте ще раз.';
+  }
  }
  function stop(){
-  if(source){try{source.stop();}catch(e){}source.disconnect();source=null;}
-  if(gain){gain.disconnect();gain=null;}
-  button.textContent='🔊 Увімкнути мелодію';button.setAttribute('aria-pressed','false');
-  status.textContent='Мелодія вимкнена';
+  player.pause();
+  player.currentTime=0;
+  button.textContent='▶ Увімкнути пісню';
+  button.setAttribute('aria-pressed','false');
+  status.textContent='Пісня вимкнена';
  }
  button.addEventListener('click',()=>button.getAttribute('aria-pressed')==='true'?stop():start());
+ player.addEventListener('ended',()=>{if(!player.loop)stop();});
+ player.addEventListener('error',()=>{status.textContent='Помилка завантаження MP3. Спробуйте пізніше.';});
 })();
 </script>
 </body></html>
