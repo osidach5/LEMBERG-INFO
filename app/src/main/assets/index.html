@@ -79,9 +79,9 @@ async function fetchTelegramChannel(channel){
   const dateLink=message.querySelector('a.tgme_widget_message_date[href]');
   const post=message.getAttribute('data-post');
   const url=dateLink?.getAttribute('href')||(post?'https://t.me/'+post:'');
-  const title=(body?.textContent||'Медіаповідомлення').replace(/\\s+/g,' ').trim();
+  const title=(body?.textContent||'Медіаповідомлення').replace(/\s+/g,' ').trim();
   return {channel:channel.name,title,url};
- }).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+ }).filter(item=>item.title&&/^https?:\/\//i.test(item.url));
 }
 async function loadTelegramNews(){
  const track=$('telegramTrack');if(!track)return;
