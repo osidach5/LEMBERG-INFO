@@ -162,7 +162,7 @@ function parseGpvSchedule(html,group){
   const rowRe=new RegExp('(?:^|\\n)\\s*'+safe+'\\s+([^\\n]+)','m');
   const row=text.match(rowRe);
   if(!row)return null;
-  const intervals=[],re=/(\\d{1,2}:\\d{2})\\s*[–—-]\\s*(\\d{1,2}:\\d{2})/g;
+  const intervals=[],re=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g;
   let m;
   while((m=re.exec(row[1]))!==null){
    const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
@@ -203,7 +203,7 @@ async function loadPower(){
  try{
   const safeGroup=String(g).match(/^[1-6]\\.[1-2]$/)?g:'1.1';
   const html=await requestPowerRaw('https://gpv-ua.com/lvivska-oblast');
-  const intervals=parseGpvSchedule(html);
+  const intervals=parseGpvSchedule(html,g);
   if(intervals!==null){
    displayPowerSchedule(intervals,g,'резервне джерело GPV-ua · звіряйте з офіційним графіком');
    return;
