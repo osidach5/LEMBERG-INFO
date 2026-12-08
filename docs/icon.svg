@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#071a43"/><path d="M256 68 421 158v196L256 444 91 354V158z" fill="#0d3b86" stroke="#4c8de8" stroke-width="14"/><path d="M256 120v272M140 188l116 68 116-68M140 324l116-68 116 68" fill="none" stroke="#eaf3ff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="256" r="35" fill="#2de58a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#063b91"/><stop offset="1" stop-color="#061638"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe36a"/><stop offset="1" stop-color="#e9a900"/></linearGradient>
+ <linearGradient id="blue" x2="1"><stop stop-color="#0878e8"/><stop offset="1" stop-color="#063c91"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<path d="M0 345 60 290l38 32 45-88 42 73 38-42 48 62 52-96 42 72 50-48 97 73v184H0Z" fill="#0a2c69"/>
+<path d="M0 383c78-43 135-34 205 0s163 36 307-5v134H0Z" fill="url(#blue)"/>
+<path d="M0 423c91-39 143-31 211 1s171 34 301-5v52c-132 43-224 36-303 1S88 442 0 475Z" fill="url(#gold)"/>
+<!-- Lviv-inspired clock tower -->
+<path d="M154 166h146v22H154zM166 132h122l-14 34h-94zM187 98h80v34h-80zM204 71h46v27h-46zM218 47h18v24h-18z" fill="url(#gold)"/>
+<path d="M169 185h116v185H169z" fill="url(#gold)" stroke="#ffdf55" stroke-width="5"/>
+<path d="M153 184h148v17H153zM161 359h132v18H161z" fill="#e8aa00"/>
+<path d="M187 218h18v43h-18zM249 218h18v43h-18zM187 286h18v43h-18zM249 286h18v43h-18z" fill="#082454"/>
+<circle cx="227" cy="208" r="29" fill="#09265a" stroke="#fff1a5" stroke-width="5"/>
+<circle cx="227" cy="208" r="3.8" fill="#fff"/>
+<path d="M227 208v-17m0 17 13 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<!-- Ukrainian flag -->
+<path d="M236 34c35-14 57 12 89 1v23c-32 12-54-14-89 0Z" fill="#1685ed"/>
+<path d="M236 58c35-14 57 12 89 0v23c-32 12-54-14-89 0Z" fill="#ffd52c"/>
+<!-- clock arc -->
+<circle cx="361" cy="214" r="91" fill="#08265b" stroke="#f6f8ff" stroke-width="12" stroke-dasharray="480 100" transform="rotate(-35 361 214)"/>
+<path d="M361 151v13m63 50h-13m-50 63v-13m-63-50h13" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<path d="M361 214l42-38m-42 38-29-22" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+<circle cx="361" cy="214" r="9" fill="#fff"/>
+<!-- lightning -->
+<path d="m379 252-47 73h30l-15 55 67-89h-34l20-39Z" fill="#ffd21f"/>
+<!-- skyline silhouettes -->
+<path d="M28 371h456v23H28zM45 345h24v26H45zM79 328h22v43H79zM112 350h26v21h-26zM316 342h26v29h-26zM352 322h25v49h-25zM390 346h25v25h-25zM428 331h25v40h-25z" fill="#f6f8ff"/>
+</svg>
