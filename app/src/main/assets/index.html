@@ -89,9 +89,16 @@ async function loadPower(){
  $('group').value=g;$('todayDate').textContent=dayLabel(0);$('tomorrowDate').textContent=dayLabel(1);
  try{
   const url='https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
-  const r=await fetch(url,{cache:'no-store',headers:{'Accept':'application/json'}});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const data=await r.json();
+  const data=await new Promise((resolve,reject)=>{
+   if(!window.AndroidPower||!window.AndroidPower.fetchPower){reject(new Error('Android network bridge недоступний'));return;}
+   const timer=setTimeout(()=>{window.onNativePowerResponse=null;reject(new Error('Час очікування відповіді вичерпано'));},20000);
+   window.onNativePowerResponse=(status,body)=>{
+    clearTimeout(timer);window.onNativePowerResponse=null;
+    if(status<200||status>=300){reject(new Error(status?'HTTP '+status:body||'Помилка мережі'));return;}
+    try{resolve(JSON.parse(body));}catch(e){reject(new Error('Некоректна відповідь API: '+e.message));}
+   };
+   window.AndroidPower.fetchPower(url);
+  });
   const texts=extractOfficialStrings(data);
   const todayIntervals=[],tomorrowIntervals=[];
   const todayKey=dayLabel(0),tomorrowKey=dayLabel(1);
