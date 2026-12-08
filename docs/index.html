@@ -156,52 +156,9 @@ function parseGpvSchedule(html,group){
   const doc=new DOMParser().parseFromString(String(html||''),'text/html');
   const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/\r/g,'');
   const date=new Date();
-  const expected=date.getDate()+' '+months[date.getMonth()];
-  const todayHeading=new RegExp('на сьогодні,\\s*'+expected.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\function parseGpvSchedule(html,g){
- try{
-  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
-  const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/[\s\u00a0]+/g,' ');
-  const start=text.indexOf('Сьогодні,');
-  if(start<0)return null;
-  const end=text.indexOf('Завтра,',start);
-  const section=text.slice(start,end<0?start+1200:end);
-  const date=new Date();
-  const expected=date.getDate()+' '+months[date.getMonth()];
-  if(!section.slice(0,100).includes(expected))return null;
-  const intervals=[],re=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g;
-  let m;
-  while((m=re.exec(section))!==null){
-   const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
-   const a=sh*60+sm,b=eh*60+em;
-   if(sh<24&&sm<60&&eh<=24&&em<60&&b>a)intervals.push({start:a,end:b});
-  }
-  if(intervals.length||/без відключень/i.test(section))return intervals;
-  return null;
- }catch(e){return null;}
-}'),'i');
-  if(!todayHeading.test(text))return null;
-  const safe=String(group).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\function parseGpvSchedule(html){
- try{
-  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
-  const text=(doc.body?.innerText||doc.body?.textContent||'').replace(/[\s\u00a0]+/g,' ');
-  const start=text.indexOf('Сьогодні,');
-  if(start<0)return null;
-  const end=text.indexOf('Завтра,',start);
-  const section=text.slice(start,end<0?start+1200:end);
-  const date=new Date();
-  const expected=date.getDate()+' '+months[date.getMonth()];
-  if(!section.slice(0,100).includes(expected))return null;
-  const intervals=[],re=/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g;
-  let m;
-  while((m=re.exec(section))!==null){
-   const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);
-   const a=sh*60+sm,b=eh*60+em;
-   if(sh<24&&sm<60&&eh<=24&&em<60&&b>a)intervals.push({start:a,end:b});
-  }
-  if(intervals.length||/без відключень/i.test(section))return intervals;
-  return null;
- }catch(e){return null;}
-}');
+  const expected='на сьогодні, '+date.getDate()+' '+months[date.getMonth()];
+  if(!text.toLowerCase().includes(expected.toLowerCase()))return null;
+  const safe=String(group).replace('.','\\.');
   const rowRe=new RegExp('(?:^|\\n)\\s*'+safe+'\\s+([^\\n]+)','m');
   const row=text.match(rowRe);
   if(!row)return null;
