@@ -388,6 +388,7 @@ const calendarDayDetails={
  ]
 };
 const worldObservancesByDate={};
+const officialWorldDates={'12-10':['Міжнародний день прав людини (ООН)'],'12-11':['Міжнародний день гір (ООН)'],'12-09':['Міжнародний день боротьби з корупцією (ООН)']};
 async function loadWorldObservances(date){
  try{
   const response=await fetch('https://whatholidayistoday.org/api/v1/day/'+date,{cache:'no-store'});
@@ -395,15 +396,17 @@ async function loadWorldObservances(date){
   const data=await response.json();
   if(!Array.isArray(data.observances))throw new Error('Invalid world calendar response');
   const names=data.observances
-   .filter(item=>item&&item.name&&(
-    item.type==='observance'||item.type==='international'||item.type==='worldwide'
-   )&&(!Array.isArray(item.countries)||item.countries.length>=3))
+   .filter(item=>item&&item.name&&item.type!=='national'&&(
+    !Array.isArray(item.countries)||item.countries.length>=3||
+    item.countries.some(country=>/world|global|international|united nations|міжнарод/i.test(String(country)))
+   ))
    .map(item=>item.name);
-  worldObservancesByDate[date]=[...new Set(names)].slice(0,8);
+  const monthDay=date.slice(5);
+  worldObservancesByDate[date]=[...new Set([...names,...(officialWorldDates[monthDay]||[])])].slice(0,8);
   updateHoliday();
   updateTomorrowHoliday();
  }catch(error){
-  worldObservancesByDate[date]=[];
+  worldObservancesByDate[date]=[...(officialWorldDates[date.slice(5)]||[])];
   updateHoliday();
   updateTomorrowHoliday();
  }
