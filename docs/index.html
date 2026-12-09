@@ -387,17 +387,49 @@ const calendarDayDetails={
   'Іменини: Данило, Никон.'
  ]
 };
+const worldObservancesByDate={};
+async function loadWorldObservances(date){
+ try{
+  const response=await fetch('https://whatholidayistoday.org/api/v1/day/'+date,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.observances))throw new Error('Invalid world calendar response');
+  const names=data.observances
+   .filter(item=>item&&item.name&&(
+    item.type==='observance'||item.type==='international'||item.type==='worldwide'
+   )&&(!Array.isArray(item.countries)||item.countries.length>=3))
+   .map(item=>item.name);
+  worldObservancesByDate[date]=[...new Set(names)].slice(0,8);
+  updateHoliday();
+  updateTomorrowHoliday();
+ }catch(error){
+  worldObservancesByDate[date]=[];
+  updateHoliday();
+  updateTomorrowHoliday();
+ }
+}
+async function refreshWorldObservances(){
+ const today=new Date();
+ const tomorrow=new Date(today);
+ tomorrow.setDate(tomorrow.getDate()+1);
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ await Promise.all([loadWorldObservances(iso(today)),loadWorldObservances(iso(tomorrow))]);
+}
 const apiHolidayByDate={};
 function updateHoliday(){
  const today=new Date();
  const key=String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ const iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
  const entries=[];
- const civic=[...new Set([...getHolidays(today),...(apiHolidayByDate[today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0')]||[])])];
+ const civic=[...new Set([...getHolidays(today),...(apiHolidayByDate[iso]||[])])];
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
+ else entries.push('Державних і пам’ятних дат України в календарі на цю дату немає.');
+ const world=worldObservancesByDate[iso]||[];
+ if(world.length)entries.push('Світові та міжнародні дати: '+world.join('; '));
+ else entries.push('Світові та міжнародні дати: для цієї дати окремих записів у календарі не знайдено.');
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
- if(!details.length)entries.push('Церковні та інші календарі: для цієї дати локальний перелік ще доповнюється.');
- if(!civic.length)entries.push('Державні свята України: окремої дати в цьому переліку немає.');
+ if(!details.length)entries.push('Церковний календар ПЦУ: дані для цієї дати ще доповнюються.');
  $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
 updateHoliday();setInterval(updateHoliday,60000);
@@ -405,13 +437,17 @@ function updateTomorrowHoliday(){
  const tomorrow=new Date();
  tomorrow.setDate(tomorrow.getDate()+1);
  const key=String(tomorrow.getMonth()+1).padStart(2,'0')+'-'+String(tomorrow.getDate()).padStart(2,'0');
+ const iso=tomorrow.getFullYear()+'-'+String(tomorrow.getMonth()+1).padStart(2,'0')+'-'+String(tomorrow.getDate()).padStart(2,'0');
  const entries=[];
- const civic=[...new Set([...getHolidays(tomorrow),...(apiHolidayByDate[tomorrow.getFullYear()+'-'+String(tomorrow.getMonth()+1).padStart(2,'0')+'-'+String(tomorrow.getDate()).padStart(2,'0')]||[])])];
+ const civic=[...new Set([...getHolidays(tomorrow),...(apiHolidayByDate[iso]||[])])];
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
  else entries.push('Державних і пам’ятних дат України в календарі на цю дату немає.');
+ const world=worldObservancesByDate[iso]||[];
+ if(world.length)entries.push('Світові та міжнародні дати: '+world.join('; '));
+ else entries.push('Світові та міжнародні дати: для цієї дати окремих записів у календарі не знайдено.');
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
- if(!details.length)entries.push('Інші церковні та міжнародні дати для цього дня ще не внесені до календаря.');
+ if(!details.length)entries.push('Церковний календар ПЦУ: дані для цього дня ще доповнюються.');
  $('tomorrowHoliday').textContent='ЗАВТРА · '+tomorrow.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
 updateTomorrowHoliday();setInterval(updateTomorrowHoliday,60000);
@@ -442,6 +478,8 @@ updateTomorrowHoliday();setInterval(updateTomorrowHoliday,60000);
   }
  }
  loadOfficialHolidayCalendar();
+ refreshWorldObservances();
+ setInterval(refreshWorldObservances,6*60*60*1000);
  setInterval(loadOfficialHolidayCalendar,6*60*60*1000);
 
 function code(c){if(c===0)return ['☀️','Ясно'];if(c<=2)return ['🌤️','Мінлива хмарність'];if(c===3)return ['☁️','Хмарно'];if(c<=48)return ['🌫️','Туман'];if(c<=67)return ['🌧️','Дощ'];if(c<=77)return ['❄️','Сніг'];if(c<=82)return ['🌦️','Злива'];if(c<=86)return ['🌨️','Снігопад'];return ['⛈️','Гроза'];}
