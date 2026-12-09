@@ -90,17 +90,40 @@ def main():
     if page_text is None:
         raise RuntimeError(f"No current Ministry of Defence daily page found: {last_error or 'page format changed'}")
 
+    output = Path(args.output)
+    previous = {}
+    if output.exists():
+        try:
+            previous = json.loads(output.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
+
+    current_date = article_date.strftime("%d.%m.%Y")
+    history = previous.get("history", [])
+    if not isinstance(history, list):
+        history = []
+    history = [
+        item for item in history
+        if isinstance(item, dict) and item.get("date") != current_date
+    ]
+    history.append({
+        "date": current_date,
+        "personnel_total": total,
+        "daily_change": daily,
+    })
+    history = history[-365:]
+
     result = {
-        "date": article_date.strftime("%d.%m.%Y"),
+        "date": current_date,
         "personnel_total": total,
         "daily_change": daily,
         "source": SOURCE_NAME,
         "source_url": article_url,
+        "history": history,
     }
-    output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Read Ministry of Defence personnel estimate: {result['date']}, {total:,} (+{daily:,})".replace(",", " "))
+    print(f"Read Ministry of Defence personnel estimate: {result['date']}, {total:,} (+{daily:,}); history: {len(history)} days".replace(",", " "))
 
 if __name__ == "__main__":
     try:
