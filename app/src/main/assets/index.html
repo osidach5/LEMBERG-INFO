@@ -53,7 +53,42 @@
 
 \n/* Втрати противника: постійний вертикальний список на всіх екранах */\n.losses-ticker{display:block;overflow:visible;margin:0 0 10px;padding:12px 14px;border:1px solid #754052;border-radius:14px;background:linear-gradient(145deg,#421b2b,#152c53 55%,#0b2048);}\n.losses-label{display:block;margin:0 0 8px;padding:0;background:none;color:#ffd7a1;font-size:16px;font-weight:900;letter-spacing:.3px;writing-mode:horizontal-tb;text-orientation:mixed;text-align:left;}\n.losses-window{width:100%;max-height:none;overflow:visible;white-space:normal;}\n.losses-list{display:grid;grid-template-columns:1fr;gap:0;padding:0;animation:none;transform:none;}\n.losses-item{display:block;padding:8px 4px;border-top:1px solid #ffffff24;color:#f4f7ff;font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;}\n.losses-item:first-child{border-top:0;}\n.losses-item:before{content:"•";display:inline-block;margin-right:9px;color:#ffb5c5;font-size:17px;}\n.losses-item b{color:#ffd7a1;font-weight:850;}\n.losses-updated{padding:9px 0 0;color:#c4d5ef;font-size:10px;text-align:left;}\n@media(min-width:800px){.losses-ticker{padding:16px 20px}.losses-label{font-size:20px}.losses-item{font-size:17px;padding:10px 5px}.losses-updated{font-size:12px}}\n
 .astro-top{margin:0 auto 10px;padding:8px 10px;max-width:420px;border:1px solid #8fcfff88;border-radius:12px;background:linear-gradient(120deg,#12396b,#0a2149);box-shadow:inset 0 0 0 1px #d8f2ff12}.astro-main{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:850;color:#fff}.astro-item{display:flex;align-items:center;gap:5px}.astro-sub{margin-top:4px;text-align:center;font-size:10px;color:#c5e4ff;font-weight:650;line-height:1.35}.astro-credit{margin-top:3px;text-align:center;font-size:9px;color:#91bce5}.astro-credit a{color:#bce6ff;text-decoration:underline}
-</style></head><body><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
+
+/* Повноекранний режим Windows та адаптивна широка розкладка. */
+@media screen and (min-width:801px){
+ body{width:100%;max-width:none;margin:0;padding:18px 24px 28px;}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+ .card{padding:20px;border-radius:18px;}
+ .clock-top{padding:22px 24px 20px;margin-bottom:16px;}
+ .time{font-size:clamp(58px,6vw,88px);}
+ .date{font-size:18px;}
+ .astro-top{max-width:720px;padding:12px 18px;}
+ .astro-main{font-size:16px;gap:24px;}
+ .astro-sub{font-size:13px;}
+ .section{font-size:13px;}
+ .small,.schedule-note,.legend-dots{font-size:12px;}
+ .history-day-content{font-size:13px;}
+ .history-day-title{font-size:14px;}
+ .bible-quote{font-size:18px;max-width:100%;}
+ .bible-quote cite{font-size:14px;}
+ .mapframe{height:70vh;max-height:760px;}
+ .power-graph-image{max-height:78vh;}
+ .cute-gallery-image{height:min(42vh,420px);}
+ .net-top{padding:14px 18px;gap:12px;}
+ .net-label{font-size:13px}.net-value{font-size:18px}
+ .losses-item{font-size:16px;}
+}
+@media screen and (min-width:1400px){
+ body{padding:22px 32px 36px;}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+ .grid>.wide{grid-column:1/-1;}
+ .card{padding:22px;}
+}
+.fullscreen-toggle{position:fixed;z-index:1000;top:12px;right:14px;border:1px solid #8fcfff;background:#123b70;color:#fff;border-radius:10px;padding:9px 13px;font:700 13px system-ui,sans-serif;box-shadow:0 3px 12px #020b2080;cursor:pointer}
+.fullscreen-toggle:hover{background:#1b5796}
+@media screen and (max-width:800px){.fullscreen-toggle{top:8px;right:8px;padding:7px 9px;font-size:11px}}
+:fullscreen{background:#06183b}
+</style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <section class="losses-ticker" role="region" aria-label="Орієнтовні втрати противника"><h2 class="losses-label">🇺🇦 ВТРАТИ ВОРОГА</h2><div class="losses-window"><div class="losses-list" id="lossesTrack"><div class="losses-item">Станом на <b>08.12.2026</b></div><div class="losses-item">Особовий склад: <b>1 674 637 (+1 853)</b></div><div class="losses-item">Танки: <b>12 548 (+5)</b></div><div class="losses-item">Бойові броньовані машини: <b>26 133 (+10)</b></div><div class="losses-item">Артилерійські системи: <b>53 440 (+72)</b></div><div class="losses-item">Засоби ППО: <b>1 804 (+2)</b></div><div class="losses-item">БПЛА оперативно-тактичного рівня: <b>637 927 (+1 306)</b></div><div class="losses-item">Автотехніка та автоцистерни: <b>187 228 (+638)</b></div></div><div class="losses-updated">Дані Генерального штабу ЗСУ · орієнтовні · 08.12.2026</div></section>
 
@@ -1052,6 +1087,29 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  updateAstro();
  setInterval(updateAstro,30*60*1000);
  setInterval(renderLiveState,60*1000);
+})();
+</script>
+
+<script>
+/* Кнопка повноекранного режиму для Windows та браузерів. */
+(function(){
+ const button=document.getElementById('fullscreenToggle');
+ if(!button)return;
+ function sync(){
+  const active=!!document.fullscreenElement;
+  button.textContent=active?'⤢ Вийти з повного екрана':'⛶ На весь екран';
+  button.setAttribute('aria-label',active?'Вийти з повноекранного режиму':'Увімкнути повноекранний режим');
+ }
+ button.addEventListener('click',async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+   else{alert('Повноекранний режим не підтримується цим браузером. Натисніть F11.');}
+  }catch(error){console.warn('Не вдалося змінити режим екрана:',error);alert('Не вдалося ввімкнути повний екран. Спробуйте клавішу F11.');}
+  sync();
+ });
+ document.addEventListener('fullscreenchange',sync);
+ sync();
 })();
 </script>
 </body></html>
