@@ -106,9 +106,57 @@ button,.btn,.fullscreen-toggle,.net-refresh{background:#0057b8!important;border:
 .losses-history-row{padding:8px 4px;border-top:1px solid #ffffff20;color:#e8f2ff;font-size:12px;line-height:1.4}
 .losses-history-row:first-child{border-top:0}
 .losses-history-row b{color:#ffd7a1}
-.anthem-card{background:linear-gradient(145deg,#164a78,#0b244c);border-color:#74c9f4}.anthem-card .btn{background:#0757a5!important;border-color:#f4d35e!important;color:#fff!important}.anthem-status{margin-top:7px;color:#d9efff;font-size:11px;line-height:1.45}.anthem-credit{font-size:9px;color:#b9d9f3;margin-top:7px}.anthem-card .anthem-toggle[aria-pressed="true"]{background:#176b5d!important;border-color:#70cbb0!important}</style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
+.anthem-card{background:linear-gradient(145deg,#164a78,#0b244c);border-color:#74c9f4}.anthem-card .btn{background:#0757a5!important;border-color:#f4d35e!important;color:#fff!important}.anthem-status{margin-top:7px;color:#d9efff;font-size:11px;line-height:1.45}.anthem-credit{font-size:9px;color:#b9d9f3;margin-top:7px}.anthem-card .anthem-toggle[aria-pressed="true"]{background:#176b5d!important;border-color:#70cbb0!important}
+.losses{grid-column:1/-1;overflow:hidden}
+.losses-heading{margin:0 0 12px;color:#fff;font-size:clamp(17px,3.5vw,23px);font-weight:900;line-height:1.3}
+.losses-meta{font-size:13px;line-height:1.5;color:#fff;margin-bottom:14px}
+.losses-meta p{margin:4px 0}
+.losses-manual-note{padding:7px 9px;border:1px solid #ffffff45;border-radius:9px;background:#073d80;color:#fff!important;font-size:11px}
+.losses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:9px}
+.loss-item{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:11px 12px;border-radius:12px;background:#06458f;border:1px solid #ffffff45;color:#fff}
+.loss-label{font-size:11px;line-height:1.35;color:#d9edff!important;text-transform:uppercase;letter-spacing:.3px}
+.loss-value{font-size:clamp(18px,3.4vw,24px);font-weight:900;line-height:1.25;margin-top:5px;color:#fff!important;overflow-wrap:anywhere}
+.loss-value em{font-style:normal;font-size:13px;font-weight:700;color:#9df0bb!important;margin-left:3px}
+.loss-sub{font-size:10px;color:#d9edff!important;margin-top:4px}
+.losses-history-title{margin:15px 0 5px;padding-top:10px;border-top:1px solid #ffffff45;color:#ffe0a0!important;font-size:12px;font-weight:900}
+.losses-history{display:grid;gap:0;max-height:220px;overflow:auto}
+.losses-history-row{padding:7px 3px;border-top:1px solid #ffffff25;color:#fff!important;font-size:12px;line-height:1.4}
+.losses-history-row b{color:#ffe0a0!important}
+.losses-disclaimer,.losses-source{margin:10px 0 0;color:#e2efff!important;font-size:10px;line-height:1.45}
+.losses-source a{color:#ffe0a0!important;text-decoration:underline}
+@media(min-width:801px){.losses-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.losses-meta{font-size:14px}}
+</style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
-<section class="losses-ticker" role="region" aria-label="Орієнтовні втрати особового складу"><h2 class="losses-label">🇺🇦 ВТРАТИ — ПОВНЕ ЗВЕДЕННЯ</h2><div class="losses-window"><div class="losses-list" id="lossesTrack"><div class="losses-item">Дата оновлення: <b>09.12.2026</b></div><div class="losses-item">Загальна оцінка особового складу: <b>1 676 365 осіб</b></div><div class="losses-item">Зміна за добу: <b>+1 728 осіб</b></div></div><h3 class="losses-history-title">ІСТОРІЯ ОНОВЛЕНЬ</h3><div class="losses-history" id="lossesHistory"><div class="losses-history-row">09.12.2026 — 1 676 365 осіб (+1 728 за добу)</div></div><div class="losses-updated">Орієнтовні дані. Джерело: <a id="lossesSource" href="https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-9-2026" target="_blank" rel="noopener" style="color:#d9e5fa">Міністерство оборони України</a>. Дані публікуються на основі зведень Генерального штабу ЗСУ.</div></div></section>
+<section id="losses" class="card losses wide" aria-label="Орієнтовне зведення втрат противника">
+ <h2 class="losses-heading">🇺🇦 ВТРАТИ ВОРОГА — ПОВНЕ ЗВЕДЕННЯ</h2>
+ <div class="losses-meta">
+  <p><strong>Джерело:</strong> Генеральний штаб ЗСУ; публікація через Міністерство оборони України</p>
+  <p><strong>Період:</strong> з 24.02.2022 · <span id="lossesPeriodDate">дані станом на 09.12.2026</span></p>
+  <p><strong>За 8 грудня 2026:</strong> знищено 1 728 російських військових; за наданим переліком — 515 БПЛА та 22 артилерійські системи</p>
+  <p class="losses-manual-note">Показники техніки нижче внесені вручну з наданого переліку й не оновлюються автоматично. Це орієнтовні дані.</p>
+ </div>
+ <div class="losses-grid">
+  <div class="loss-item"><span class="loss-label">Особовий склад</span><span class="loss-value" id="loss-personnel">≈ 1 676 365 <em>(+1 728)</em></span><span class="loss-sub">військовослужбовці · автоматичне оновлення</span></div>
+  <div class="loss-item"><span class="loss-label">Танки</span><span class="loss-value">12 550 <em>(+2)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Бойові броньовані машини</span><span class="loss-value">26 143 <em>(+10)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Артилерійські системи</span><span class="loss-value">53 462 <em>(+22)</em></span></div>
+  <div class="loss-item"><span class="loss-label">РСЗВ</span><span class="loss-value">2 340 <em>(+2)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Засоби ППО</span><span class="loss-value">1 805 <em>(+1)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Літаки</span><span class="loss-value">457</span></div>
+  <div class="loss-item"><span class="loss-label">Гелікоптери</span><span class="loss-value">356</span></div>
+  <div class="loss-item"><span class="loss-label">БПЛА оперативно-тактичного рівня</span><span class="loss-value">638 442 <em>(+515)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Крилаті ракети</span><span class="loss-value">5 326</span></div>
+  <div class="loss-item"><span class="loss-label">Автомобільна техніка та автоцистерни</span><span class="loss-value">187 582 <em>(+354)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Спеціальна техніка</span><span class="loss-value">5 003</span></div>
+  <div class="loss-item"><span class="loss-label">Наземні робототехнічні комплекси</span><span class="loss-value">3 338 <em>(+5)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Кораблі / катери</span><span class="loss-value">36</span></div>
+  <div class="loss-item"><span class="loss-label">Підводні човни</span><span class="loss-value">2</span></div>
+ </div>
+ <h3 class="losses-history-title">ІСТОРІЯ ОНОВЛЕНЬ ОСОБОВОГО СКЛАДУ</h3>
+ <div class="losses-history" id="lossesHistory"><div class="losses-history-row">09.12.2026 — 1 676 365 осіб (+1 728 за добу)</div></div>
+ <p class="losses-disclaimer">Орієнтовні дані. Загальна оцінка особового складу автоматично завантажується з окремого JSON-файлу; інші значення та добові зміни наведені вручну за наданим переліком. Сайт не є офіційним застосунком державних служб.</p>
+ <div class="losses-source">Джерело для автоматичних даних: <a id="lossesSource" href="https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-9-2026" target="_blank" rel="noopener">Міністерство оборони України</a> (зведення Генерального штабу ЗСУ).</div>
+</section>
 
 <section class="card clock-top"><div class="astro-top" id="astroTop"><div class="astro-main"><span class="astro-item" id="astroSun">🌅 Схід сонця: завантаження…</span><span class="astro-item" id="astroMoon">🌙 Місяць: завантаження…</span></div><div class="astro-sub" id="astroDetails">Отримуємо астрономічні дані для Львова…</div><div class="astro-credit">Дані: <a href="https://sunrise-sunset.org/api" target="_blank" rel="noopener">Sunrise-Sunset.org</a></div></div><div class="date" id="date">—</div><div class="time" id="time">--:--</div>
 <div class="midnight-countdown"><div class="midnight-countdown-label">⏳ ДО 00:00</div><div class="midnight-countdown-time" id="midnightCountdown">24:00:00</div><div class="midnight-countdown-note">залишилося до початку нового дня</div></div>
@@ -1262,40 +1310,35 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 })();
 </script>
 <script>
-/* Автооновлення повного зведення та історії оцінки особового складу. */
+/* Автооновлення лише агрегованої оцінки особового складу; технічні показники в картках ручні. */
 (function(){
- const track=document.getElementById('lossesTrack');
- const historyBox=document.getElementById('lossesHistory');
- const updated=document.querySelector('.losses-updated');
- const sourceLink=document.getElementById('lossesSource');
- if(!track||!historyBox)return;
  const endpoint='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/personnel-losses.json';
- const format=value=>Number(value).toLocaleString('uk-UA').replace(/\u00a0/g,' ');
- const makeRow=(label,value)=>{const item=document.createElement('div');item.className='losses-item';item.append(document.createTextNode(label));const strong=document.createElement('b');strong.textContent=value;item.append(strong);track.append(item);};
+ const personnel=document.getElementById('loss-personnel');
+ const dateLabel=document.getElementById('lossesPeriodDate');
+ const historyBox=document.getElementById('lossesHistory');
+ const sourceLink=document.getElementById('lossesSource');
+ if(!personnel)return;
+ const fmt=n=>Number(n).toLocaleString('uk-UA').replace(/\u00a0/g,' ');
  fetch(endpoint+'?v='+Date.now(),{cache:'no-store'})
-  .then(response=>{if(!response.ok)throw new Error('HTTP '+response.status);return response.json();})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(data=>{
-   const date=String(data.date||'');
-   const total=Number(data.personnel_total);
-   const daily=Number(data.daily_change);
-   if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(daily)||daily<0)throw new Error('Некоректні дані');
-   track.innerHTML='';
-   makeRow('Дата оновлення: ',date);
-   makeRow('Загальна оцінка особового складу: ',format(total)+' осіб');
-   makeRow('Зміна за добу: ','+'+format(daily)+' осіб');
-   const history=Array.isArray(data.history)?data.history.slice().reverse():[{date,personnel_total:total,daily_change:daily}];
-   historyBox.innerHTML='';
-   history.forEach(entry=>{
-    if(!entry||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(entry.date||''))||!Number.isSafeInteger(Number(entry.personnel_total)))return;
-    const row=document.createElement('div');row.className='losses-history-row';
-    const dateText=document.createElement('b');dateText.textContent=entry.date+' — ';
-    row.append(dateText,document.createTextNode(format(entry.personnel_total)+' осіб (+'+format(Number(entry.daily_change)||0)+' за добу)'));
-    historyBox.append(row);
-   });
+   const total=Number(data.personnel_total),daily=Number(data.daily_change),date=String(data.date||'');
+   if(!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(daily)||daily<0||!/^\d{2}\.\d{2}\.\d{4}$/.test(date))throw new Error('Некоректні дані зведення');
+   personnel.textContent='≈ '+fmt(total)+' (+'+fmt(daily)+')';
+   if(dateLabel)dateLabel.textContent='дані станом на '+date;
    if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
-   if(updated)updated.firstChild.textContent='Орієнтовні дані. Джерело: ';
-  })
-  .catch(error=>{console.warn('Не вдалося оновити зведення втрат:',error);});
+   if(historyBox){
+    historyBox.innerHTML='';
+    const history=Array.isArray(data.history)?data.history.slice().reverse():[{date,personnel_total:total,daily_change:daily}];
+    history.forEach(entry=>{
+     if(!entry||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(entry.date||''))||!Number.isSafeInteger(Number(entry.personnel_total)))return;
+     const row=document.createElement('div');row.className='losses-history-row';
+     const b=document.createElement('b');b.textContent=entry.date+' — ';
+     row.append(b,document.createTextNode(fmt(entry.personnel_total)+' осіб (+'+fmt(Number(entry.daily_change)||0)+' за добу)'));
+     historyBox.append(row);
+    });
+   }
+  }).catch(e=>console.warn('Не вдалося оновити дані особового складу:',e));
 })();
 </script>
 
