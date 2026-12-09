@@ -390,7 +390,7 @@ function updateHoliday(){
  const today=new Date();
  const key=String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
  const entries=[];
- const civic=[...new Set([...getHolidays(today),...(apiHolidayByDate[today.toISOString().slice(0,10)]||[])])];
+ const civic=[...new Set([...getHolidays(today),...(apiHolidayByDate[today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0')]||[])])];
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
