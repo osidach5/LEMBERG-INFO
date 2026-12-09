@@ -376,6 +376,13 @@ const calendarDayDetails={
   'Піст: Різдвяний піст',
   'Міжнародний день боротьби з корупцією (ООН)',
   'Іменини: Анна, Софрон, Степан'
+ ],
+  '12-10':[
+  'ПЦУ та УГКЦ: мученики Мина, Єрмоген та Євграф Олександрійські; святитель Іоасаф (Горленко), єпископ Білгородський; мученик Гемел Пафлагонянин; преподобний Фома',
+  'Православний календар · старий стиль: великомученик Яків Персіянин; преподобний Паладій Олександрійський; 17 преподобномучеників в Індії',
+  'Піст: Різдвяний піст',
+  'Міжнародний день прав людини (ООН)',
+  'Іменини: Мина, Ангеліна, Єрмоген, Євграф, Йоасаф, Фома, Іоан, Степан'
  ]
 };
 function updateHoliday(){
@@ -405,6 +412,9 @@ function updateTomorrowHoliday(){
  $('tomorrowHoliday').textContent='ЗАВТРА · '+tomorrow.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
 updateTomorrowHoliday();setInterval(updateTomorrowHoliday,60000);
+ window.addEventListener('focus',updateTomorrowHoliday);
+ window.addEventListener('pageshow',updateTomorrowHoliday);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTomorrowHoliday();});
 function code(c){if(c===0)return ['☀️','Ясно'];if(c<=2)return ['🌤️','Мінлива хмарність'];if(c===3)return ['☁️','Хмарно'];if(c<=48)return ['🌫️','Туман'];if(c<=67)return ['🌧️','Дощ'];if(c<=77)return ['❄️','Сніг'];if(c<=82)return ['🌦️','Злива'];if(c<=86)return ['🌨️','Снігопад'];return ['⛈️','Гроза'];}
 function clothingAdvice(apparent,wind,precip,weatherCode){
  const t=Number(apparent),v=Number(wind),wet=Number(precip)>0.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,85,86].includes(Number(weatherCode));
