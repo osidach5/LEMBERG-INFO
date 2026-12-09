@@ -388,6 +388,27 @@ const calendarDayDetails={
  ]
 };
 const worldObservancesByDate={};
+const birthsByDate={};
+async function loadBirths(date){
+ const month=date.slice(5,7),day=date.slice(8,10);
+ try{
+  let data=null;
+  for(const language of ['uk','en']){
+   const response=await fetch('https://'+language+'.wikipedia.org/api/rest_v1/feed/onthisday/births/'+month+'/'+day,{cache:'no-store'});
+   if(!response.ok)continue;
+   const candidate=await response.json();
+   if(Array.isArray(candidate.births)&&candidate.births.length){data=candidate;break;}
+  }
+  const people=(data?.births||[]).map(item=>{
+   const page=item.pages&&item.pages[0];
+   const name=page?.title||item.text?.split(',')[0]||'';
+   return name&&item.year?name+' ('+item.year+')':name;
+  }).filter(Boolean);
+  birthsByDate[date]=[...new Set(people)].slice(0,8);
+ }catch(error){birthsByDate[date]=[];}
+ updateHoliday();
+ updateTomorrowHoliday();
+}
 const officialWorldDates={'12-10':['Міжнародний день прав людини (ООН)'],'12-11':['Міжнародний день гір (ООН)'],'12-09':['Міжнародний день боротьби з корупцією (ООН)']};
 async function loadWorldObservances(date){
  try{
@@ -416,7 +437,7 @@ async function refreshWorldObservances(){
  const tomorrow=new Date(today);
  tomorrow.setDate(tomorrow.getDate()+1);
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- await Promise.all([loadWorldObservances(iso(today)),loadWorldObservances(iso(tomorrow))]);
+ await Promise.all([loadWorldObservances(iso(today)),loadWorldObservances(iso(tomorrow)),loadBirths(iso(today)),loadBirths(iso(tomorrow))]);
 }
 const apiHolidayByDate={};
 function updateHoliday(){
@@ -426,10 +447,10 @@ function updateHoliday(){
  const entries=[];
  const civic=[...new Set([...getHolidays(today),...(apiHolidayByDate[iso]||[])])];
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
- else entries.push('Державних і пам’ятних дат України в календарі на цю дату немає.');
  const world=worldObservancesByDate[iso]||[];
  if(world.length)entries.push('Світові та міжнародні дати (WhatHolidayIsToday.org, CC BY 4.0): '+world.join('; '));
- else entries.push('Світові та міжнародні дати: для цієї дати окремих записів у календарі не знайдено.');
+ const births=birthsByDate[iso]||[];
+ entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
  if(!details.length)entries.push('Церковний календар ПЦУ: дані для цієї дати ще доповнюються.');
@@ -444,10 +465,10 @@ function updateTomorrowHoliday(){
  const entries=[];
  const civic=[...new Set([...getHolidays(tomorrow),...(apiHolidayByDate[iso]||[])])];
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
- else entries.push('Державних і пам’ятних дат України в календарі на цю дату немає.');
  const world=worldObservancesByDate[iso]||[];
  if(world.length)entries.push('Світові та міжнародні дати: '+world.join('; '));
- else entries.push('Світові та міжнародні дати: для цієї дати окремих записів у календарі не знайдено.');
+ const births=birthsByDate[iso]||[];
+ entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
  if(!details.length)entries.push('Церковний календар ПЦУ: дані для цього дня ще доповнюються.');
