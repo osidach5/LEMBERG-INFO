@@ -1108,46 +1108,82 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  <div class="cute-gallery-caption" id="cuteGalleryCaption">Милі котики для гарного настрою · нове фото кожні 10 хвилин</div>
 </section>
 <script>
-/* Зміна зображень з Wikimedia Commons кожні 10 хвилин. */
+/* Котики з кількох відкритих фотоджерел; нове фото кожні 10 хвилин. */
 (function(){
  const img=document.getElementById('cuteGalleryImage');
  const caption=document.getElementById('cuteGalleryCaption');
  if(!img||!caption)return;
- const photos=[
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten.jpg',name:'Миле кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Kittens_(1).jpg',name:'Двоє маленьких котиків · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Kittens_(1).jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Tiny_Kitten.jpg',name:'Крихітне кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Tiny_Kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Exploring_kitten.jpg',name:'Допитливе кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Exploring_kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten!.jpg',name:'Кумедне кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten!.jpg'},
-  {url:'https://cataas.com/cat?width=1000&height=700&fit=cover',name:'Випадковий котик · Cataas',source:'https://cataas.com/'}
+ const providers=[
+  {
+   name:'Wikimedia Commons',
+   source:'https://commons.wikimedia.org/wiki/Category:Cats',
+   async get(){
+    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=Category:Cats&gcmtype=file&gcmnamespace=6&gcmlimit=40&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1200&format=json&origin=*';
+    const response=await fetch(api,{cache:'no-store'});
+    if(!response.ok)throw new Error('Commons HTTP '+response.status);
+    const data=await response.json();
+    const pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl);
+    if(!pages.length)throw new Error('Commons: немає фото');
+    const p=pages[Math.floor(Math.random()*pages.length)],info=p.imageinfo[0];
+    const license=info.extmetadata?.LicenseShortName?.value||'ліцензія на сторінці файлу';
+    return {url:info.thumburl,name:p.title.replace(/^File:/,''),source:info.descriptionurl||this.source,license};
+   }
+  },
+  {
+   name:'TheCatAPI',
+   source:'https://thecatapi.com/',
+   async get(){
+    const response=await fetch('https://api.thecatapi.com/v1/images/search?limit=1&size=med',{cache:'no-store'});
+    if(!response.ok)throw new Error('TheCatAPI HTTP '+response.status);
+    const data=await response.json();
+    if(!data[0]?.url)throw new Error('TheCatAPI: фото не знайдено');
+    return {url:data[0].url,name:'Випадковий котик',source:this.source,license:'умови джерела'};
+   }
+  },
+  {
+   name:'Cataas',
+   source:'https://cataas.com/',
+   async get(){
+    return {url:'https://cataas.com/cat?width=1200&height=800&fit=cover&'+Date.now(),name:'Випадковий котик',source:this.source,license:'користувацьке фото; права уточнюйте в джерелі'};
+   }
+  }
  ];
- let current=-1;
- function showPhoto(){
-  const slot=Math.floor(Date.now()/600000)%photos.length;
-  if(slot===current)return;
-  current=slot;
-  const photo=photos[slot];
-  img.classList.add('changing');
-  const next=new Image();
-  next.referrerPolicy='no-referrer';
-  next.onload=()=>{
-   img.src=photo.url;
-   img.alt='Фото котика — '+photo.name;
-   caption.innerHTML='🐾 '+photo.name+' · <a href="'+photo.source+'" target="_blank" rel="noopener">джерело та ліцензія</a> · змінюється кожні 10 хвилин';
-   img.classList.remove('changing');
-  };
-  next.onerror=()=>{
-   current=-1;
-   caption.textContent='Не вдалося завантажити фото. Перевірте інтернет.';
-   img.classList.remove('changing');
-  };
-  next.src=photo.url;
+ let lastProvider=-1,busy=false;
+ function loadImage(url){
+  return new Promise((resolve,reject)=>{
+   const probe=new Image();
+   probe.referrerPolicy='no-referrer';
+   probe.onload=()=>resolve(url);
+   probe.onerror=()=>reject(new Error('Фото не завантажилося'));
+   probe.src=url;
+  });
+ }
+ async function showPhoto(){
+  if(busy)return;
+  busy=true;
+  const order=providers.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  if(order[0]===lastProvider)[order[0],order[1]]=[order[1],order[0]];
+  for(const index of order){
+   const provider=providers[index];
+   try{
+    const photo=await provider.get();
+    await loadImage(photo.url);
+    img.src=photo.url;
+    img.alt='Фото котика з '+provider.name;
+    caption.innerHTML='🐾 '+provider.name+' · <a href="'+photo.source+'" target="_blank" rel="noopener">джерело фото</a> · '+photo.license+' · оновлення кожні 10 хвилин';
+    lastProvider=index;
+    busy=false;
+    return;
+   }catch(error){console.warn('Джерело котиків недоступне:',provider.name,error);}
+  }
+  caption.textContent='Зараз не вдалося завантажити котика з жодного джерела. Спробуємо ще раз автоматично.';
+  busy=false;
  }
  showPhoto();
- setInterval(showPhoto,30000);
+ setInterval(showPhoto,10*60*1000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')showPhoto();});
-})();
-</script>
+})();</script>
 <!-- Trigger Android APK build for rotating cute gallery -->
 
 <script>
