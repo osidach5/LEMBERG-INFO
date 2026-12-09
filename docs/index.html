@@ -1316,4 +1316,18 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  if(!window.AndroidPower){setInterval(checkTime,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkTime();});window.addEventListener("focus",checkTime);}
 })();
 </script>
+<section id="yesterdayReflection" aria-label="Коротка думка про минулий день" style="margin:12px auto 4px;padding:9px 12px;max-width:900px;text-align:center;border:1px solid #ffd700;border-radius:12px;background:#0057b8;color:#fff;font-size:12px;line-height:1.45;box-shadow:0 3px 10px #020b2040">
+ <div style="font-size:9px;font-weight:850;letter-spacing:.6px;color:#ffe3a6;margin-bottom:3px">🌙 ДУМКА ПРО МИНУЛИЙ ДЕНЬ</div>
+ <div style="color:#fff">«Учора вже стало історією. Подякуй за досвід, відпусти зайве й збережи в серці все добре».</div>
+ <div id="yesterdayReflectionDate" style="margin-top:4px;font-size:9px;color:#dceeff"></div>
+</section>
+<script>
+(function(){
+ const el=document.getElementById('yesterdayReflectionDate');
+ if(!el)return;
+ const d=new Date();
+ d.setDate(d.getDate()-1);
+ el.textContent='Підсумок дня · '+new Intl.DateTimeFormat('uk-UA',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Kyiv'}).format(d);
+})();
+</script>
 </body></html>
