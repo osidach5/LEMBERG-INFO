@@ -1,0 +1,66 @@
+name: Refresh official personnel losses
+
+on:
+  push:
+    paths:
+      - ".github/workflows/refresh-personnel-losses.yml"
+      - ".github/scripts/update-personnel-losses.py"
+  schedule:
+    # 08:15 Kyiv time during winter (UTC+2), after the morning update.
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-personnel-losses
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-ukr
+          python -m pip install --upgrade pip
+          python -m pip install pillow pytesseract
+
+      - name: Read the official General Staff infographic
+        run: |
+          python .github/scripts/update-personnel-losses.py --output /tmp/personnel-losses.json
+
+      - name: Publish the new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3 4 5; do
+            echo "Publish attempt $attempt"
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/personnel-losses.json docs/personnel-losses.json
+            git add docs/personnel-losses.json
+
+            if git diff --cached --quiet; then
+              echo "Official personnel figures have not changed."
+              exit 0
+            fi
+
+            git commit -m "Update official General Staff personnel figures"
+            if git push origin HEAD:main; then
+              echo "Official personnel figures published."
+              exit 0
+            fi
+
+            echo "Branch changed during push; retrying."
+            sleep 2
+          done
+
+          echo "Could not publish official figures after 5 attempts."
+          exit 1
