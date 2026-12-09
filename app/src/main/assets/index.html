@@ -994,9 +994,9 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 })();
 </script>
 <section class="cute-gallery wide" id="cuteGallery" aria-label="Няшна картинка">
- <div class="cute-gallery-title">🐾 НЯШНА ХВИЛИНКА 💛</div>
+ <div class="cute-gallery-title">🐾 НЯШНА ХВИЛИНКА · КОТИКИ 💛</div>
  <img class="cute-gallery-image" id="cuteGalleryImage" alt="Миле кошеня" loading="lazy" referrerpolicy="no-referrer">
- <div class="cute-gallery-caption" id="cuteGalleryCaption">Фото з Wikimedia Commons · змінюється кожні 10 хвилин</div>
+ <div class="cute-gallery-caption" id="cuteGalleryCaption">Милі котики для гарного настрою · нове фото кожні 10 хвилин</div>
 </section>
 <script>
 /* Зміна зображень з Wikimedia Commons кожні 10 хвилин. */
@@ -1005,12 +1005,12 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  const caption=document.getElementById('cuteGalleryCaption');
  if(!img||!caption)return;
  const photos=[
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Carpathians%20landscape.jpg',name:'Українські Карпати · фото Ircha86 · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Carpathians_landscape.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten.jpg',name:'Cute kitten · public domain',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Kittens_(1).jpg',name:'Kittens · public domain',source:'https://commons.wikimedia.org/wiki/File:Kittens_(1).jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Tiny_Kitten.jpg',name:'Tiny Kitten · CC0',source:'https://commons.wikimedia.org/wiki/File:Tiny_Kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Exploring_kitten.jpg',name:'Exploring kitten · public domain',source:'https://commons.wikimedia.org/wiki/File:Exploring_kitten.jpg'},
-  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten!.jpg',name:'Cute kitten · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten!.jpg'}
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten.jpg',name:'Миле кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Kittens_(1).jpg',name:'Двоє маленьких котиків · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Kittens_(1).jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Tiny_Kitten.jpg',name:'Крихітне кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Tiny_Kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Exploring_kitten.jpg',name:'Допитливе кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Exploring_kitten.jpg'},
+  {url:'https://commons.wikimedia.org/wiki/Special:FilePath/Cute_kitten!.jpg',name:'Кумедне кошеня · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Cute_kitten!.jpg'},
+  {url:'https://cataas.com/cat?width=1000&height=700&fit=cover',name:'Випадковий котик · Cataas',source:'https://cataas.com/'}
  ];
  let current=-1;
  function showPhoto(){
@@ -1023,7 +1023,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
   next.referrerPolicy='no-referrer';
   next.onload=()=>{
    img.src=photo.url;
-   img.alt=(photo.name.includes('Карпати')?'Карпатські гори':'Миле кошеня — '+photo.name);
+   img.alt='Фото котика — '+photo.name;
    caption.innerHTML='🐾 '+photo.name+' · <a href="'+photo.source+'" target="_blank" rel="noopener">джерело та ліцензія</a> · змінюється кожні 10 хвилин';
    img.classList.remove('changing');
   };
