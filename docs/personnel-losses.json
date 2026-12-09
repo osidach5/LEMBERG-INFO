@@ -2,13 +2,137 @@
   "date": "09.12.2026",
   "personnel_total": 1676365,
   "daily_change": 1728,
+  "categories": {
+    "personnel": {
+      "total": 1676365,
+      "delta": 1728
+    },
+    "tanks": {
+      "total": 12550,
+      "delta": 2
+    },
+    "bbms": {
+      "total": 26143,
+      "delta": 10
+    },
+    "special_equipment": {
+      "total": 5003,
+      "delta": 0
+    },
+    "vehicles": {
+      "total": 187582,
+      "delta": 354
+    },
+    "ground_robots": {
+      "total": 3338,
+      "delta": 5
+    },
+    "artillery": {
+      "total": 53462,
+      "delta": 22
+    },
+    "mlrs": {
+      "total": 2340,
+      "delta": 2
+    },
+    "air_defense": {
+      "total": 1805,
+      "delta": 1
+    },
+    "aircraft": {
+      "total": 457,
+      "delta": 0
+    },
+    "helicopters": {
+      "total": 356,
+      "delta": 0
+    },
+    "drones": {
+      "total": 638442,
+      "delta": 515
+    },
+    "cruise_missiles": {
+      "total": 5326,
+      "delta": 0
+    },
+    "ships": {
+      "total": 36,
+      "delta": 0
+    },
+    "submarines": {
+      "total": 2,
+      "delta": 0
+    }
+  },
   "source": "Міністерство оборони України (дані Генерального штабу ЗСУ)",
   "source_url": "https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-9-2026",
   "history": [
     {
       "date": "09.12.2026",
       "personnel_total": 1676365,
-      "daily_change": 1728
+      "daily_change": 1728,
+      "categories": {
+        "personnel": {
+          "total": 1676365,
+          "delta": 1728
+        },
+        "tanks": {
+          "total": 12550,
+          "delta": 2
+        },
+        "bbms": {
+          "total": 26143,
+          "delta": 10
+        },
+        "special_equipment": {
+          "total": 5003,
+          "delta": 0
+        },
+        "vehicles": {
+          "total": 187582,
+          "delta": 354
+        },
+        "ground_robots": {
+          "total": 3338,
+          "delta": 5
+        },
+        "artillery": {
+          "total": 53462,
+          "delta": 22
+        },
+        "mlrs": {
+          "total": 2340,
+          "delta": 2
+        },
+        "air_defense": {
+          "total": 1805,
+          "delta": 1
+        },
+        "aircraft": {
+          "total": 457,
+          "delta": 0
+        },
+        "helicopters": {
+          "total": 356,
+          "delta": 0
+        },
+        "drones": {
+          "total": 638442,
+          "delta": 515
+        },
+        "cruise_missiles": {
+          "total": 5326,
+          "delta": 0
+        },
+        "ships": {
+          "total": 36,
+          "delta": 0
+        },
+        "submarines": {
+          "total": 2,
+          "delta": 0
+        }
+      }
     }
   ]
 }
