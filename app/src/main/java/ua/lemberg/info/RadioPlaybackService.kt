@@ -45,10 +45,15 @@ class RadioPlaybackService : Service() {
     }
 
     private fun startPlayback(url: String, title: String) {
+        val sameStream = playbackUrl == url
         playbackUrl = url
         playbackTitle = title
-        startForeground(NOTIFICATION_ID, buildNotification("Підключення до ефіру…", true))
-        if (player?.isPlaying == true) return
+        startForeground(NOTIFICATION_ID, buildNotification("Підключення до аудіо…", true))
+        if (player?.isPlaying == true && sameStream) return
+        if (player != null && !sameStream) {
+            releasePlayer()
+            isPaused = false
+        }
         if (isPaused && player != null) {
             player?.start()
             isPaused = false
@@ -70,7 +75,7 @@ class RadioPlaybackService : Service() {
         media.setOnPreparedListener {
             isPreparing = false
             it.start()
-            updateNotification("Radio Relax · ефір триває", true)
+            updateNotification("$playbackTitle · відтворення триває", true)
         }
         media.setOnErrorListener { _, _, _ ->
             isPreparing = false
@@ -92,7 +97,7 @@ class RadioPlaybackService : Service() {
         if (player?.isPlaying == true) {
             player?.pause()
             isPaused = true
-            updateNotification("Radio Relax · пауза", false)
+            updateNotification("$playbackTitle · пауза", false)
         }
     }
 
@@ -124,7 +129,7 @@ class RadioPlaybackService : Service() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val actionIntent = Intent(this, RadioPlaybackService::class.java).setAction(if (playing) ACTION_PAUSE else ACTION_PLAY)
+        val actionIntent = Intent(this, RadioPlaybackService::class.java).setAction(if (playing) ACTION_PAUSE else if (playbackTitle == "Державний Гімн України") ACTION_ANTHEM else ACTION_PLAY)
         val actionPending = PendingIntent.getService(
             this, if (playing) 1 else 2, actionIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
