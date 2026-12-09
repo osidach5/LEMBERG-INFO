@@ -133,28 +133,28 @@ button,.btn,.fullscreen-toggle,.net-refresh{background:#0057b8!important;border:
   <p><strong>Джерело:</strong> Генеральний штаб ЗСУ; публікація через Міністерство оборони України</p>
   <p><strong>Період:</strong> з 24.02.2022 · <span id="lossesPeriodDate">дані станом на 09.12.2026</span></p>
   <p><strong>За 8 грудня 2026:</strong> знищено 1 728 російських військових; за наданим переліком — 515 БПЛА та 22 артилерійські системи</p>
-  <p class="losses-manual-note">Показники техніки нижче внесені вручну з наданого переліку й не оновлюються автоматично. Це орієнтовні дані.</p>
+  <p class="losses-manual-note">Усі показники автоматично завантажуються зі щоденного зведення Міноборони України; якщо звіт неповний, попередні цифри не замінюються.</p>
  </div>
  <div class="losses-grid">
   <div class="loss-item"><span class="loss-label">Особовий склад</span><span class="loss-value" id="loss-personnel">≈ 1 676 365 <em>(+1 728)</em></span><span class="loss-sub">військовослужбовці · автоматичне оновлення</span></div>
-  <div class="loss-item"><span class="loss-label">Танки</span><span class="loss-value">12 550 <em>(+2)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Бойові броньовані машини</span><span class="loss-value">26 143 <em>(+10)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Артилерійські системи</span><span class="loss-value">53 462 <em>(+22)</em></span></div>
-  <div class="loss-item"><span class="loss-label">РСЗВ</span><span class="loss-value">2 340 <em>(+2)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Засоби ППО</span><span class="loss-value">1 805 <em>(+1)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Літаки</span><span class="loss-value">457</span></div>
-  <div class="loss-item"><span class="loss-label">Гелікоптери</span><span class="loss-value">356</span></div>
-  <div class="loss-item"><span class="loss-label">БПЛА оперативно-тактичного рівня</span><span class="loss-value">638 442 <em>(+515)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Крилаті ракети</span><span class="loss-value">5 326</span></div>
-  <div class="loss-item"><span class="loss-label">Автомобільна техніка та автоцистерни</span><span class="loss-value">187 582 <em>(+354)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Спеціальна техніка</span><span class="loss-value">5 003</span></div>
-  <div class="loss-item"><span class="loss-label">Наземні робототехнічні комплекси</span><span class="loss-value">3 338 <em>(+5)</em></span></div>
-  <div class="loss-item"><span class="loss-label">Кораблі / катери</span><span class="loss-value">36</span></div>
-  <div class="loss-item"><span class="loss-label">Підводні човни</span><span class="loss-value">2</span></div>
+  <div class="loss-item"><span class="loss-label">Танки</span><span class="loss-value" id="loss-tanks">12 550 <em>(+2)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Бойові броньовані машини</span><span class="loss-value" id="loss-bbms">26 143 <em>(+10)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Артилерійські системи</span><span class="loss-value" id="loss-artillery">53 462 <em>(+22)</em></span></div>
+  <div class="loss-item"><span class="loss-label">РСЗВ</span><span class="loss-value" id="loss-mlrs">2 340 <em>(+2)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Засоби ППО</span><span class="loss-value" id="loss-air_defense">1 805 <em>(+1)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Літаки</span><span class="loss-value" id="loss-aircraft">457</span></div>
+  <div class="loss-item"><span class="loss-label">Гелікоптери</span><span class="loss-value" id="loss-helicopters">356</span></div>
+  <div class="loss-item"><span class="loss-label">БПЛА оперативно-тактичного рівня</span><span class="loss-value" id="loss-drones">638 442 <em>(+515)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Крилаті ракети</span><span class="loss-value" id="loss-cruise_missiles">5 326</span></div>
+  <div class="loss-item"><span class="loss-label">Автомобільна техніка та автоцистерни</span><span class="loss-value" id="loss-vehicles">187 582 <em>(+354)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Спеціальна техніка</span><span class="loss-value" id="loss-special_equipment">5 003</span></div>
+  <div class="loss-item"><span class="loss-label">Наземні робототехнічні комплекси</span><span class="loss-value" id="loss-ground_robots">3 338 <em>(+5)</em></span></div>
+  <div class="loss-item"><span class="loss-label">Кораблі / катери</span><span class="loss-value" id="loss-ships">36</span></div>
+  <div class="loss-item"><span class="loss-label">Підводні човни</span><span class="loss-value" id="loss-submarines">2</span></div>
  </div>
  <h3 class="losses-history-title">ІСТОРІЯ ОНОВЛЕНЬ ОСОБОВОГО СКЛАДУ</h3>
  <div class="losses-history" id="lossesHistory"><div class="losses-history-row">09.12.2026 — 1 676 365 осіб (+1 728 за добу)</div></div>
- <p class="losses-disclaimer">Орієнтовні дані. Загальна оцінка особового складу автоматично завантажується з окремого JSON-файлу; інші значення та добові зміни наведені вручну за наданим переліком. Сайт не є офіційним застосунком державних служб.</p>
+ <p class="losses-disclaimer">Орієнтовні дані. Загальна оцінка особового складу автоматично завантажується з окремого JSON-файлу; усі категорії та добові зміни автоматично зчитуються зі щоденного звіту. Сайт не є офіційним застосунком державних служб.</p>
  <div class="losses-source">Джерело для автоматичних даних: <a id="lossesSource" href="https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-9-2026" target="_blank" rel="noopener">Міністерство оборони України</a> (зведення Генерального штабу ЗСУ).</div>
 </section>
 
@@ -1310,35 +1310,18 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 })();
 </script>
 <script>
-/* Автооновлення лише агрегованої оцінки особового складу; технічні показники в картках ручні. */
 (function(){
  const endpoint='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/personnel-losses.json';
- const personnel=document.getElementById('loss-personnel');
- const dateLabel=document.getElementById('lossesPeriodDate');
- const historyBox=document.getElementById('lossesHistory');
- const sourceLink=document.getElementById('lossesSource');
- if(!personnel)return;
+ const fields={"tanks":"loss-tanks","bbms":"loss-bbms","artillery":"loss-artillery","mlrs":"loss-mlrs","air_defense":"loss-air_defense","aircraft":"loss-aircraft","helicopters":"loss-helicopters","drones":"loss-drones","cruise_missiles":"loss-cruise_missiles","vehicles":"loss-vehicles","special_equipment":"loss-special_equipment","ground_robots":"loss-ground_robots","ships":"loss-ships","submarines":"loss-submarines"},dateLabel=document.getElementById('lossesPeriodDate'),historyBox=document.getElementById('lossesHistory'),sourceLink=document.getElementById('lossesSource');
  const fmt=n=>Number(n).toLocaleString('uk-UA').replace(/\u00a0/g,' ');
- fetch(endpoint+'?v='+Date.now(),{cache:'no-store'})
-  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-  .then(data=>{
-   const total=Number(data.personnel_total),daily=Number(data.daily_change),date=String(data.date||'');
-   if(!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(daily)||daily<0||!/^\d{2}\.\d{2}\.\d{4}$/.test(date))throw new Error('Некоректні дані зведення');
-   personnel.textContent='≈ '+fmt(total)+' (+'+fmt(daily)+')';
-   if(dateLabel)dateLabel.textContent='дані станом на '+date;
-   if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
-   if(historyBox){
-    historyBox.innerHTML='';
-    const history=Array.isArray(data.history)?data.history.slice().reverse():[{date,personnel_total:total,daily_change:daily}];
-    history.forEach(entry=>{
-     if(!entry||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(entry.date||''))||!Number.isSafeInteger(Number(entry.personnel_total)))return;
-     const row=document.createElement('div');row.className='losses-history-row';
-     const b=document.createElement('b');b.textContent=entry.date+' — ';
-     row.append(b,document.createTextNode(fmt(entry.personnel_total)+' осіб (+'+fmt(Number(entry.daily_change)||0)+' за добу)'));
-     historyBox.append(row);
-    });
-   }
-  }).catch(e=>console.warn('Не вдалося оновити дані особового складу:',e));
+ fetch(endpoint+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(data=>{
+  const cats=data.categories||{},date=String(data.date||'');
+  if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||Object.keys(fields).some(k=>!cats[k]||!Number.isSafeInteger(Number(cats[k].total))||!Number.isSafeInteger(Number(cats[k].delta))))throw Error('Зведення неповне; попередні цифри залишено.');
+  const p=document.getElementById('loss-personnel');if(p)p.textContent='≈ '+fmt(data.personnel_total)+' (+'+fmt(data.daily_change)+')';
+  Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id),v=cats[key];if(!el)return;el.textContent=fmt(v.total);if(v.delta>0){const em=document.createElement('em');em.textContent='(+'+fmt(v.delta)+')';el.append(' ',em);}});
+  if(dateLabel)dateLabel.textContent='дані станом на '+date;if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
+  if(historyBox){historyBox.replaceChildren();(data.history||[]).slice().reverse().forEach(e=>{if(!e||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(e.date||'')))return;const row=document.createElement('div');row.className='losses-history-row';const b=document.createElement('b');b.textContent=e.date+' — ';row.append(b,document.createTextNode(fmt(e.personnel_total)+' осіб (+'+fmt(e.daily_change||0)+' за добу)'));historyBox.append(row);});}
+ }).catch(e=>console.warn('Автооновлення зведення:',e));
 })();
 </script>
 
