@@ -6,7 +6,7 @@ on:
       - ".github/workflows/refresh-personnel-losses.yml"
       - ".github/scripts/update-personnel-losses.py"
   schedule:
-    # 08:15 Kyiv time during winter (UTC+2), after the morning update.
+    # 08:15 Kyiv time during winter (UTC+2).
     - cron: "15 6 * * *"
   workflow_dispatch:
 
@@ -24,22 +24,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install OCR tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-ukr
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
-      - name: Install Python dependencies
-        run: python -m pip install pillow pytesseract
-
-      - name: Read the official General Staff infographic
-        run: |
-          python .github/scripts/update-personnel-losses.py --output /tmp/personnel-losses.json
+      - name: Read the Ministry of Defence daily report
+        run: python .github/scripts/update-personnel-losses.py --output /tmp/personnel-losses.json
 
       - name: Publish the new data
         run: |
@@ -58,7 +49,7 @@ jobs:
               exit 0
             fi
 
-            git commit -m "Update official General Staff personnel figures"
+            git commit -m "Update official personnel figures from Ministry of Defence"
             if git push origin HEAD:main; then
               echo "Official personnel figures published."
               exit 0
