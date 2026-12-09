@@ -1105,10 +1105,10 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 <section class="cute-gallery wide" id="cuteGallery" aria-label="Няшна картинка">
  <div class="cute-gallery-title">🐾 НЯШНА ХВИЛИНКА · КОТИКИ 💛</div>
  <img class="cute-gallery-image" id="cuteGalleryImage" alt="Миле кошеня" loading="lazy" referrerpolicy="no-referrer">
- <div class="cute-gallery-caption" id="cuteGalleryCaption">Милі котики для гарного настрою · нове фото кожні 10 хвилин</div>
+ <div class="cute-gallery-caption" id="cuteGalleryCaption">Милі котики для гарного настрою · нове фото кожні 2 хвилини</div>
 </section>
 <script>
-/* Котики з кількох відкритих фотоджерел; нове фото кожні 10 хвилин. */
+/* Котики з кількох відкритих фотоджерел; нове фото кожні 2 хвилини. */
 (function(){
  const img=document.getElementById('cuteGalleryImage');
  const caption=document.getElementById('cuteGalleryCaption');
@@ -1181,7 +1181,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
   busy=false;
  }
  showPhoto();
- setInterval(showPhoto,10*60*1000);
+ setInterval(showPhoto,2*60*1000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')showPhoto();});
 })();</script>
 <!-- Trigger Android APK build for rotating cute gallery -->
