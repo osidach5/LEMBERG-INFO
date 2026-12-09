@@ -23,8 +23,8 @@ def download(url: str) -> bytes:
         return response.read()
 
 def find_image_url(page: str) -> str:
-    page = html.unescape(page).replace("\\\\u0026", "&")
-    matches = re.findall(r"""(?:https?://|/)[^"'\\s<>]*kill-statistic[^"'\\s<>]*""", page, flags=re.I)
+    page = html.unescape(page).replace(r"\u0026", "&").replace(r"\\u0026", "&")
+    matches = re.findall(r"""(?:https?://|/)[^"'\s<>]*kill-statistic[^"'\s<>]*""", page, flags=re.I)
     if not matches:
         raise RuntimeError("The official page did not expose its current loss infographic.")
     for candidate in sorted(matches, key=len, reverse=True):
@@ -54,18 +54,18 @@ def extract_values(ocr_text: str):
     nearby = lines[max(0, label_index - 3):label_index + 1]
     number_match = None
     for line in nearby:
-        match = re.search(r"~?\\s*([0-9][0-9\\s.,]{4,})\\s*\\+\\s*([0-9][0-9\\s.,]{0,8})", line)
+        match = re.search(r"~?\s*([0-9][0-9\s.,]{4,})\s*\+\s*([0-9][0-9\s.,]{0,8})", line)
         if match:
             number_match = match
             break
     if not number_match:
         raise RuntimeError("OCR could not reliably read both personnel figures.")
-    total = int(re.sub(r"\\D", "", number_match.group(1)))
-    daily = int(re.sub(r"\\D", "", number_match.group(2)))
+    total = int(re.sub(r"\D", "", number_match.group(1)))
+    daily = int(re.sub(r"\D", "", number_match.group(2)))
     if not (100000 <= total <= 5000000 and 0 <= daily <= 50000):
         raise RuntimeError("The OCR result failed sanity checks.")
 
-    dates = re.findall(r"\\b\\d{2}\\.\\d{2}\\.\\d{4}\\b", ocr_text)
+    dates = re.findall(r"\b\d{2}\.\d{2}\.\d{4}\b", ocr_text)
     if not dates:
         raise RuntimeError("OCR could not read the infographic date.")
     date_text = dates[-1]
@@ -96,7 +96,7 @@ def main():
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Read official personnel estimate: {date_text}, {total:,} (+{daily:,})".replace(",", " "))
 
 if __name__ == "__main__":
