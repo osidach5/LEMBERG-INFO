@@ -14,21 +14,30 @@ from urllib.request import Request, urlopen
 from PIL import Image
 import pytesseract
 
-PAGE_URL = "https://www.zsu.gov.ua/oriientovni-vtraty-protyvnyka"
+PAGE_URLS = [
+    "https://www.zsu.gov.ua/oriientovni-vtraty-protyvnyka",
+    "https://www.zsu.gov.ua/?p=206",
+]
+SOURCE_URL = "https://www.zsu.gov.ua/oriientovni-vtraty-protyvnyka"
 SOURCE_NAME = "Генеральний штаб ЗСУ"
 
 def download(url: str) -> bytes:
-    request = Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; LEMBERG-INFO/1.0)"})
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": "https://www.zsu.gov.ua/",
+    })
     with urlopen(request, timeout=40) as response:
         return response.read()
 
-def find_image_url(page: str) -> str:
+def find_image_url(page: str, page_url: str) -> str:
     page = html.unescape(page).replace(r"\u0026", "&").replace(r"\\u0026", "&")
     matches = re.findall(r"""(?:https?://|/)[^"'\s<>]*kill-statistic[^"'\s<>]*""", page, flags=re.I)
     if not matches:
         raise RuntimeError("The official page did not expose its current loss infographic.")
     for candidate in sorted(matches, key=len, reverse=True):
-        candidate = urljoin(PAGE_URL, candidate)
+        candidate = urljoin(page_url, candidate)
         parsed = urlparse(candidate)
         source = parse_qs(parsed.query).get("url", [None])[0]
         if source:
@@ -80,8 +89,20 @@ def main():
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
-    page = download(PAGE_URL).decode("utf-8", errors="replace")
-    image_url = find_image_url(page)
+    page = None
+    page_url_used = None
+    last_error = None
+    for page_url in PAGE_URLS:
+        try:
+            page = download(page_url).decode("utf-8", errors="replace")
+            page_url_used = page_url
+            break
+        except Exception as error:
+            last_error = error
+    if page is None:
+        raise RuntimeError(f"Could not access the official General Staff website: {last_error}")
+
+    image_url = find_image_url(page, page_url_used)
     image_bytes = download(image_url)
     image = Image.open(BytesIO(image_bytes)).convert("RGB")
     ocr_text = pytesseract.image_to_string(image, lang="ukr+eng", config="--psm 6")
@@ -92,7 +113,7 @@ def main():
         "personnel_total": total,
         "daily_change": daily,
         "source": SOURCE_NAME,
-        "source_url": PAGE_URL,
+        "source_url": SOURCE_URL,
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
