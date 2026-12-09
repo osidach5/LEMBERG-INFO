@@ -14,7 +14,6 @@ from urllib.request import Request, urlopen
 
 BASE_URL = "https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-"
 SOURCE_NAME = "Міністерство оборони України (дані Генерального штабу ЗСУ)"
-SOURCE_BASE = "https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-"
 
 class TextExtractor(HTMLParser):
     def __init__(self):
@@ -54,31 +53,32 @@ def main():
     article_url = None
     last_error = None
 
-    # The Ministry publishes one dated page per day. Try the newest date first,
-    # allowing a short delay in publication without accepting stale data.
+    # Try today's page first; allow a short publication delay.
     for offset in range(3):
         candidate = today - timedelta(days=offset)
         month = calendar.month_name[candidate.month].lower()
-        slug = f"{month}-{candidate.day}-{candidate.year}"
-        url = BASE_URL + slug
+        url = BASE_URL + f"{month}-{candidate.day}-{candidate.year}"
         try:
             raw_html = fetch(url)
             extractor = TextExtractor()
             extractor.feed(raw_html)
-            text = re.sub(r"\\s+", " ", html.unescape(" ".join(extractor.parts))).strip()
+            text = re.sub(r"\s+", " ", html.unescape(" ".join(extractor.parts))).strip()
             if "Total russian combat losses in Ukraine" not in text:
                 continue
+
             match = re.search(
-                r"Personnel\\s*:\\s*approximately\\s*([0-9][0-9\\s,]*)\\s*\\(\\+\\s*([0-9][0-9\\s,]*)\\)\\s*persons",
+                r"Personnel\s*:\s*approximately\s*([0-9][0-9\s,]*)\s*\(\+\s*([0-9][0-9\s,]*)\)\s*persons",
                 text,
                 flags=re.IGNORECASE,
             )
             if not match:
                 raise RuntimeError("Ministry page found, but personnel figures were not readable.")
-            total = int(re.sub(r"\\D", "", match.group(1)))
-            daily = int(re.sub(r"\\D", "", match.group(2)))
+
+            total = int(re.sub(r"\D", "", match.group(1)))
+            daily = int(re.sub(r"\D", "", match.group(2)))
             if not (100000 <= total <= 5000000 and 0 <= daily <= 50000):
                 raise RuntimeError("The personnel figures failed sanity checks.")
+
             page_text = text
             article_date = candidate
             article_url = url
@@ -99,7 +99,7 @@ def main():
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Read Ministry of Defence personnel estimate: {result['date']}, {total:,} (+{daily:,})".replace(",", " "))
 
 if __name__ == "__main__":
