@@ -1,12 +1,15 @@
 package ua.lemberg.info
 
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
@@ -24,6 +27,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val networkExecutor = Executors.newSingleThreadExecutor()
+    private var appWebView: WebView? = null
     private var textToSpeech: TextToSpeech? = null
     @Volatile private var ttsReady = false
     private var pendingSpeech: String? = null
@@ -48,6 +52,7 @@ class MainActivity : Activity() {
             }
         }
         val web = WebView(this)
+        appWebView = web
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.loadsImagesAutomatically = true
@@ -102,7 +107,45 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val prefs = getSharedPreferences("lemberg_anthem", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("enabled", false) && AnthemScheduler.canSchedule(this)) {
+            AnthemScheduler.scheduleNext(this)
+            appWebView?.evaluateJavascript("window.onAnthemScheduleResult && window.onAnthemScheduleResult(true)", null)
+        }
+    }
+
     inner class NativePowerBridge(private val web: WebView) {
+        @JavascriptInterface
+        fun isDailyAnthemEnabled(): Boolean =
+            getSharedPreferences("lemberg_anthem", Context.MODE_PRIVATE).getBoolean("enabled", false)
+
+        @JavascriptInterface
+        fun setDailyAnthem(enabled: Boolean) {
+            runOnUiThread {
+                val prefs = getSharedPreferences("lemberg_anthem", Context.MODE_PRIVATE)
+                prefs.edit().putBoolean("enabled", enabled).apply()
+                if (!enabled) {
+                    AnthemScheduler.cancel(this@MainActivity)
+                    web.evaluateJavascript("window.onAnthemScheduleResult && window.onAnthemScheduleResult(false)", null)
+                    return@runOnUiThread
+                }
+                val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                    web.evaluateJavascript("window.onAnthemScheduleResult && window.onAnthemScheduleResult(false,true)", null)
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {
+                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                    }
+                } else {
+                    AnthemScheduler.scheduleNext(this@MainActivity)
+                    web.evaluateJavascript("window.onAnthemScheduleResult && window.onAnthemScheduleResult(true)", null)
+                }
+            }
+        }
+
         @JavascriptInterface
         fun startRadio() {
             runOnUiThread { controlRadio(RadioPlaybackService.ACTION_PLAY) }

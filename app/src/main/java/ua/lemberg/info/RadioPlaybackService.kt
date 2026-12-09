@@ -16,6 +16,8 @@ class RadioPlaybackService : Service() {
         const val ACTION_PLAY = "ua.lemberg.info.radio.PLAY"
         const val ACTION_PAUSE = "ua.lemberg.info.radio.PAUSE"
         const val ACTION_STOP = "ua.lemberg.info.radio.STOP"
+        const val ACTION_ANTHEM = "ua.lemberg.info.anthem.PLAY"
+        private const val ANTHEM_URL = "https://upload.wikimedia.org/wikipedia/commons/6/6d/National_anthem_of_Ukraine%2C_instrumental.oga"
         private const val CHANNEL_ID = "lemberg_radio"
         private const val NOTIFICATION_ID = 2201
         private const val STREAM_URL = "https://online.radiorelax.ua/RadioRelax"
@@ -24,6 +26,8 @@ class RadioPlaybackService : Service() {
     private var player: MediaPlayer? = null
     private var isPreparing = false
     private var isPaused = false
+    private var playbackTitle = "Radio Relax"
+    private var playbackUrl = STREAM_URL
 
     override fun onCreate() {
         super.onCreate()
@@ -32,20 +36,23 @@ class RadioPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action ?: ACTION_PLAY) {
-            ACTION_PLAY -> startPlayback()
+            ACTION_PLAY -> startPlayback(STREAM_URL, "Radio Relax")
+            ACTION_ANTHEM -> startPlayback(ANTHEM_URL, "Державний Гімн України")
             ACTION_PAUSE -> pausePlayback()
             ACTION_STOP -> stopPlayback()
         }
         return START_STICKY
     }
 
-    private fun startPlayback() {
+    private fun startPlayback(url: String, title: String) {
+        playbackUrl = url
+        playbackTitle = title
         startForeground(NOTIFICATION_ID, buildNotification("Підключення до ефіру…", true))
         if (player?.isPlaying == true) return
         if (isPaused && player != null) {
             player?.start()
             isPaused = false
-            updateNotification("Radio Relax · ефір триває", true)
+            updateNotification("$playbackTitle · відтворення триває", true)
             return
         }
         if (isPreparing) return
@@ -67,16 +74,16 @@ class RadioPlaybackService : Service() {
         }
         media.setOnErrorListener { _, _, _ ->
             isPreparing = false
-            updateNotification("Не вдалося підключитися до Radio Relax", false)
+            updateNotification("Не вдалося завантажити аудіо", false)
             releasePlayer()
             true
         }
         try {
-            media.setDataSource(STREAM_URL)
+            media.setDataSource(playbackUrl)
             media.prepareAsync()
         } catch (_: Exception) {
             isPreparing = false
-            updateNotification("Помилка підключення до Radio Relax", false)
+            updateNotification("Помилка підключення до аудіо", false)
             releasePlayer()
         }
     }
@@ -129,7 +136,7 @@ class RadioPlaybackService : Service() {
             Notification.Builder(this)
         }
         builder.setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("LEMBERG-INFO · Radio Relax")
+            .setContentTitle("LEMBERG-INFO · $playbackTitle")
             .setContentText(message)
             .setContentIntent(openApp)
             .setOngoing(true)
