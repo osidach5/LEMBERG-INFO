@@ -100,9 +100,15 @@ body *{color:#17324f!important;-webkit-text-fill-color:#17324f!important}
 .card,.section,.clock-top,.history-day,.midnight-countdown,.bible-quote,.countdown,.weather,.sun,.net-top,.region-alerts,.cute-gallery,.losses-ticker,.tomorrow-holiday,.radio-card,.funny-forecast,.christmas-music,.astro-top{background:#0057b8!important;border:1px solid #ffd700!important}
 .card *,.section *,.clock-top *,.history-day *,.midnight-countdown *,.bible-quote *,.countdown *,.weather *,.sun *,.net-top *,.region-alerts *,.cute-gallery *,.losses-ticker *,.tomorrow-holiday *,.radio-card *,.funny-forecast *,.christmas-music *,.astro-top *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 button,.btn,.fullscreen-toggle,.net-refresh{background:#0057b8!important;border:1px solid #ffd700!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+.losses-history-title{margin:14px 0 5px;padding-top:10px;border-top:1px solid #ffffff35;color:#ffd7a1;font-size:12px;font-weight:900;letter-spacing:.4px}
+.losses-history{display:grid;gap:0;max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch}
+.losses-history-row{padding:8px 4px;border-top:1px solid #ffffff20;color:#e8f2ff;font-size:12px;line-height:1.4}
+.losses-history-row:first-child{border-top:0}
+.losses-history-row b{color:#ffd7a1}
 </style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
-<section class="losses-ticker" role="region" aria-label="Орієнтовні втрати противника"><h2 class="losses-label">🇺🇦 ВТРАТИ ВОРОГА</h2><div class="losses-window"><div class="losses-list" id="lossesTrack"><div class="losses-item">Станом на <b>09.12.2026</b></div><div class="losses-item">Особовий склад: <b>1 676 365 (+1 728)</b></div></div><div class="losses-updated">Дані Генерального штабу ЗСУ · орієнтовні · 09.12.2026 · <a href="https://www.zsu.gov.ua/oriientovni-vtraty-protyvnyka" target="_blank" rel="noopener" style="color:#d9e5fa">офіційне джерело</a></div></div></section>
+<section class="losses-ticker" role="region" aria-label="Орієнтовні втрати особового складу"><h2 class="losses-label">🇺🇦 ВТРАТИ — ПОВНЕ ЗВЕДЕННЯ</h2><div class="losses-window"><div class="losses-list" id="lossesTrack"><div class="losses-item">Дата оновлення: <b>09.12.2026</b></div><div class="losses-item">Загальна оцінка особового складу: <b>1 676 365 осіб</b></div><div class="losses-item">Зміна за добу: <b>+1 728 осіб</b></div></div><h3 class="losses-history-title">ІСТОРІЯ ОНОВЛЕНЬ</h3><div class="losses-history" id="lossesHistory"><div class="losses-history-row">09.12.2026 — 1 676 365 осіб (+1 728 за добу)</div></div><div class="losses-updated">Орієнтовні дані. Джерело: <a id="lossesSource" href="https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-9-2026" target="_blank" rel="noopener" style="color:#d9e5fa">Міністерство оборони України</a>. Дані публікуються на основі зведень Генерального штабу ЗСУ.</div></div></section>
 
 <section class="card clock-top"><div class="astro-top" id="astroTop"><div class="astro-main"><span class="astro-item" id="astroSun">🌅 Схід сонця: завантаження…</span><span class="astro-item" id="astroMoon">🌙 Місяць: завантаження…</span></div><div class="astro-sub" id="astroDetails">Отримуємо астрономічні дані для Львова…</div><div class="astro-credit">Дані: <a href="https://sunrise-sunset.org/api" target="_blank" rel="noopener">Sunrise-Sunset.org</a></div></div><div class="date" id="date">—</div><div class="time" id="time">--:--</div>
 <div class="midnight-countdown"><div class="midnight-countdown-label">⏳ ДО 00:00</div><div class="midnight-countdown-time" id="midnightCountdown">24:00:00</div><div class="midnight-countdown-note">залишилося до початку нового дня</div></div>
@@ -1162,13 +1168,16 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 })();
 </script>
 <script>
-/* Щоденне оновлення загальної оцінки особового складу з офіційної інфографіки Генштабу. */
+/* Автооновлення повного зведення та історії оцінки особового складу. */
 (function(){
  const track=document.getElementById('lossesTrack');
+ const historyBox=document.getElementById('lossesHistory');
  const updated=document.querySelector('.losses-updated');
- if(!track||!updated)return;
+ const sourceLink=document.getElementById('lossesSource');
+ if(!track||!historyBox)return;
  const endpoint='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/personnel-losses.json';
  const format=value=>Number(value).toLocaleString('uk-UA').replace(/\u00a0/g,' ');
+ const makeRow=(label,value)=>{const item=document.createElement('div');item.className='losses-item';item.append(document.createTextNode(label));const strong=document.createElement('b');strong.textContent=value;item.append(strong);track.append(item);};
  fetch(endpoint+'?v='+Date.now(),{cache:'no-store'})
   .then(response=>{if(!response.ok)throw new Error('HTTP '+response.status);return response.json();})
   .then(data=>{
@@ -1177,29 +1186,22 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
    const daily=Number(data.daily_change);
    if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(daily)||daily<0)throw new Error('Некоректні дані');
    track.innerHTML='';
-   const rows=[['Станом на ',date],['Особовий склад: ',format(total)+' (+'+format(daily)+')']];
-   rows.forEach(([label,value])=>{
-    const item=document.createElement('div');
-    item.className='losses-item';
-    item.append(document.createTextNode(label));
-    const strong=document.createElement('b');
-    strong.textContent=value;
-    item.append(strong);
-    track.append(item);
+   makeRow('Дата оновлення: ',date);
+   makeRow('Загальна оцінка особового складу: ',format(total)+' осіб');
+   makeRow('Зміна за добу: ','+'+format(daily)+' осіб');
+   const history=Array.isArray(data.history)?data.history.slice().reverse():[{date,personnel_total:total,daily_change:daily}];
+   historyBox.innerHTML='';
+   history.forEach(entry=>{
+    if(!entry||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(entry.date||''))||!Number.isSafeInteger(Number(entry.personnel_total)))return;
+    const row=document.createElement('div');row.className='losses-history-row';
+    const dateText=document.createElement('b');dateText.textContent=entry.date+' — ';
+    row.append(dateText,document.createTextNode(format(entry.personnel_total)+' осіб (+'+format(Number(entry.daily_change)||0)+' за добу)'));
+    historyBox.append(row);
    });
-   updated.textContent='Дані Генерального штабу ЗСУ · орієнтовні · '+date+' · ';
-   const link=document.createElement('a');
-   link.href='https://www.zsu.gov.ua/oriientovni-vtraty-protyvnyka';
-   link.target='_blank';
-   link.rel='noopener';
-   link.style.color='#d9e5fa';
-   link.textContent='офіційне джерело';
-   updated.append(link);
+   if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
+   if(updated)updated.firstChild.textContent='Орієнтовні дані. Джерело: ';
   })
-  .catch(error=>{
-   console.warn('Не вдалося оновити офіційні дані Генштабу:',error);
-   updated.textContent='Дані Генерального штабу ЗСУ · показано останнє збережене зведення; автооновлення тимчасово недоступне.';
-  });
+  .catch(error=>{console.warn('Не вдалося оновити зведення втрат:',error);});
 })();
 </script>
 </body></html>
