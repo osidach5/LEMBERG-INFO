@@ -425,7 +425,7 @@ function updateHoliday(){
  if(civic.length)entries.push('Україна · державні та пам’ятні дати: '+civic.join(', '));
  else entries.push('Державних і пам’ятних дат України в календарі на цю дату немає.');
  const world=worldObservancesByDate[iso]||[];
- if(world.length)entries.push('Світові та міжнародні дати: '+world.join('; '));
+ if(world.length)entries.push('Світові та міжнародні дати (WhatHolidayIsToday.org, CC BY 4.0): '+world.join('; '));
  else entries.push('Світові та міжнародні дати: для цієї дати окремих записів у календарі не знайдено.');
  const details=calendarDayDetails[key]||[];
  entries.push(...details);
