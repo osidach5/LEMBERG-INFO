@@ -1317,14 +1317,23 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  const endpoint='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/personnel-losses.json';
  const fields={"tanks":"loss-tanks","bbms":"loss-bbms","artillery":"loss-artillery","mlrs":"loss-mlrs","air_defense":"loss-air_defense","aircraft":"loss-aircraft","helicopters":"loss-helicopters","drones":"loss-drones","cruise_missiles":"loss-cruise_missiles","vehicles":"loss-vehicles","special_equipment":"loss-special_equipment","ground_robots":"loss-ground_robots","ships":"loss-ships","submarines":"loss-submarines"},dateLabel=document.getElementById('lossesPeriodDate'),historyBox=document.getElementById('lossesHistory'),sourceLink=document.getElementById('lossesSource');
  const fmt=n=>Number(n).toLocaleString('uk-UA').replace(/\u00a0/g,' ');
- fetch(endpoint+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(data=>{
-  const cats=data.categories||{},date=String(data.date||'');
-  if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||Object.keys(fields).some(k=>!cats[k]||!Number.isSafeInteger(Number(cats[k].total))||!Number.isSafeInteger(Number(cats[k].delta))))throw Error('Зведення неповне; попередні цифри залишено.');
-  const p=document.getElementById('loss-personnel');if(p)p.textContent='≈ '+fmt(data.personnel_total)+' (+'+fmt(data.daily_change)+')';
-  Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id),v=cats[key];if(!el)return;el.textContent=fmt(v.total);if(v.delta>0){const em=document.createElement('em');em.textContent='(+'+fmt(v.delta)+')';el.append(' ',em);}});
-  if(dateLabel)dateLabel.textContent='дані станом на '+date;if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
-  if(historyBox){historyBox.replaceChildren();(data.history||[]).slice().reverse().forEach(e=>{if(!e||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(e.date||'')))return;const row=document.createElement('div');row.className='losses-history-row';const b=document.createElement('b');b.textContent=e.date+' — ';row.append(b,document.createTextNode(fmt(e.personnel_total)+' осіб (+'+fmt(e.daily_change||0)+' за добу)'));historyBox.append(row);});}
- }).catch(e=>console.warn('Автооновлення зведення:',e));
+ async function loadPersonnelLosses(){
+  try{
+   const response=await fetch(endpoint+'?v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const data=await response.json(),cats=data.categories||{},date=String(data.date||'');
+   if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||!Number.isSafeInteger(Number(data.personnel_total))||!Number.isSafeInteger(Number(data.daily_change))||Object.keys(fields).some(k=>!cats[k]||!Number.isSafeInteger(Number(cats[k].total))||!Number.isSafeInteger(Number(cats[k].delta))))throw Error('Зведення неповне; попередні цифри залишено.');
+   const p=document.getElementById('loss-personnel');if(p)p.textContent='≈ '+fmt(data.personnel_total)+' (+'+fmt(data.daily_change)+')';
+   Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id),v=cats[key];if(!el)return;el.textContent=fmt(v.total);if(v.delta>0){const em=document.createElement('em');em.textContent='(+'+fmt(v.delta)+')';el.append(' ',em);}});
+   if(dateLabel)dateLabel.textContent='дані станом на '+date;
+   if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
+   if(historyBox){historyBox.replaceChildren();(data.history||[]).slice().reverse().forEach(e=>{if(!e||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(e.date||'')))return;const row=document.createElement('div');row.className='losses-history-row';const b=document.createElement('b');b.textContent=e.date+' — ';row.append(b,document.createTextNode(fmt(e.personnel_total)+' осіб (+'+fmt(e.daily_change||0)+' за добу)'));historyBox.append(row);});}
+  }catch(e){console.warn('Автооновлення зведення:',e);}
+ }
+ loadPersonnelLosses();
+ setInterval(loadPersonnelLosses,5*60*1000);
+ window.addEventListener('focus',loadPersonnelLosses);
+ window.addEventListener('pageshow',loadPersonnelLosses);
 })();
 </script>
 
