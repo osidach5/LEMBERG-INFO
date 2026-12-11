@@ -6,8 +6,8 @@ on:
       - ".github/workflows/refresh-personnel-losses.yml"
       - ".github/scripts/update-personnel-losses.py"
   schedule:
-    # Retry hourly from morning through afternoon (UTC; Kyiv winter UTC+2).
-    - cron: "15 6-14 * * *"
+    # Check hourly across the Kyiv daytime publication window (UTC; winter UTC+2).
+    - cron: "15 5-20 * * *"
   workflow_dispatch:
 
 permissions:
