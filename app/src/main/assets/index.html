@@ -569,7 +569,7 @@ function updateHoliday(){
  entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
  const details=[...(calendarDayDetails[key]||[]),...getPcuAnnualDetails(today)];
  entries.push(...details);
- if(!details.length)entries.push('Церковний календар ПЦУ: дані для цієї дати ще доповнюються.');
+ if(!details.length)entries.push('Щоденна пам’ять святих і богослужбові читання: див. офіційний місяцеслов ПЦУ за посиланням https://www.pomisna.info/wp-content/uploads/2026/02/kalendar_2026.pdf');
  $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
 updateHoliday();setInterval(updateHoliday,60000);
