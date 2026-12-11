@@ -437,6 +437,72 @@ const calendarDayDetails={
   'Іменини: Данило, Никон.'
  ]
 };
+const pcu2026Feasts={
+ '01-01':'Обрізання Господнє; святитель Василій Великий.',
+ '01-06':'Богоявлення — Хрещення Господнє.',
+ '02-02':'Стрітення Господнє.',
+ '03-25':'Благовіщення Пресвятої Богородиці.',
+ '04-05':'Вхід Господній у Єрусалим (Вербна неділя).',
+ '04-12':'ПАСХА ХРИСТОВА — Світле Христове Воскресіння.',
+ '05-21':'Вознесіння Господнє.',
+ '05-31':'День Святої Тройці — П’ятдесятниця.',
+ '06-24':'Різдво Іоана Предтечі.',
+ '06-29':'Святих першоверховних апостолів Петра і Павла.',
+ '07-15':'Рівноапостольного князя Київського Володимира; День хрещення Руси-України.',
+ '08-06':'Преображення Господнє.',
+ '08-15':'Успіння Пресвятої Богородиці.',
+ '08-29':'Усікновення голови Іоана Предтечі.',
+ '09-08':'Різдво Пресвятої Богородиці.',
+ '09-14':'Воздвиження Чесного і Животворчого Хреста Господнього.',
+ '10-01':'Покрова Пресвятої Богородиці.',
+ '11-21':'Введення у храм Пресвятої Богородиці.',
+ '12-25':'Різдво Христове.'
+};
+const pcu2026MemorialDays={
+ '02-14':'М’ясопусна поминальна субота.',
+ '03-07':'Субота 2-го тижня Великого посту.',
+ '03-14':'Субота 3-го тижня Великого посту.',
+ '03-21':'Субота 4-го тижня Великого посту.',
+ '04-26':'Пом’янення жертв Чорнобильської аварії.',
+ '05-08':'Пом’янення загиблих у Другій світовій війні.',
+ '05-30':'Троїцька поминальна субота.',
+ '08-29':'Пом’янення загиблих захисників України.',
+ '10-24':'Дмитрівська поминальна субота.',
+ '11-28':'Пом’янення всіх в Україні голодом заморених.'
+};
+function getPcuAnnualDetails(date){
+ const year=date.getFullYear();
+ if(year!==2026)return [];
+ const key=String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+ const iso=year+'-'+key;
+ const entries=[];
+ if(pcu2026Feasts[key])entries.push('Календар ПЦУ: '+pcu2026Feasts[key]);
+ if(pcu2026MemorialDays[key])entries.push('Поминальний день ПЦУ: '+pcu2026MemorialDays[key]);
+ const ranges=[
+  ['2026-02-23','2026-04-03','Великий піст'],
+  ['2026-04-06','2026-04-11','Страсний тиждень'],
+  ['2026-06-08','2026-06-28','Петрів піст'],
+  ['2026-08-01','2026-08-14','Успенський піст'],
+  ['2026-11-15','2026-12-24','Різдвяний (Пилипів) піст']
+ ];
+ const fast=ranges.find(([start,end])=>iso>=start&&iso<=end);
+ if(fast)entries.push('Піст за календарем ПЦУ: '+fast[2]+'.');
+ if(iso==='2026-01-05')entries.push('Одноденний піст: Навечір’я Богоявлення (Хрещенський святвечір).');
+ if(iso==='2026-08-29')entries.push('Одноденний піст: Усікновення голови Іоана Предтечі.');
+ if(iso==='2026-09-14')entries.push('Одноденний піст: Воздвиження Хреста Господнього.');
+ const commonWeeks=[
+  ['2025-12-25','2026-01-04','Святки'],
+  ['2026-02-02','2026-02-08','загальниця митаря і фарисея'],
+  ['2026-02-16','2026-02-22','сирна загальниця'],
+  ['2026-04-13','2026-04-19','Світла седмиця'],
+  ['2026-06-01','2026-06-07','Троїцька загальниця']
+ ];
+ const noFast=commonWeeks.find(([start,end])=>iso>=start&&iso<=end);
+ if(noFast)entries.push('Загальниця за календарем ПЦУ: '+noFast[2]+'.');
+ if(iso>='2026-04-20'&&iso<='2026-04-26')entries.push('Проводи: поминальні дні (20–26 квітня).');
+ entries.push('Повний місяцеслов і богослужбові читання: офіційний календар ПЦУ — pomisna.info.');
+ return entries;
+}
 const worldObservancesByDate={};
 const birthsByDate={};
 async function loadBirths(date){
@@ -501,7 +567,7 @@ function updateHoliday(){
  if(world.length)entries.push('Світові та міжнародні дати (WhatHolidayIsToday.org, CC BY 4.0): '+world.join('; '));
  const births=birthsByDate[iso]||[];
  entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
- const details=calendarDayDetails[key]||[];
+ const details=[...(calendarDayDetails[key]||[]),...getPcuAnnualDetails(today)];
  entries.push(...details);
  if(!details.length)entries.push('Церковний календар ПЦУ: дані для цієї дати ще доповнюються.');
  $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
@@ -519,7 +585,7 @@ function updateTomorrowHoliday(){
  if(world.length)entries.push('Світові та міжнародні дати: '+world.join('; '));
  const births=birthsByDate[iso]||[];
  entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
- const details=calendarDayDetails[key]||[];
+ const details=[...(calendarDayDetails[key]||[]),...getPcuAnnualDetails(tomorrow)];
  entries.push(...details);
  if(!details.length)entries.push('Церковний календар ПЦУ: дані для цього дня ще доповнюються.');
  $('tomorrowHoliday').textContent='ЗАВТРА · '+tomorrow.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
