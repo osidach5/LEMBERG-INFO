@@ -1495,7 +1495,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
 (function(){
  const button=document.getElementById("anthemDailyButton"),status=document.getElementById("anthemDailyStatus");
  if(!button||!status)return;
- const audio=new Audio("https://upload.wikimedia.org/wikipedia/commons/6/6d/National_anthem_of_Ukraine%2C_instrumental.oga");
+ const audio=new Audio("https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/National_anthem_of_Ukraine%2C_instrumental.oga/National_anthem_of_Ukraine%2C_instrumental.oga.mp3");
  audio.preload="auto";audio.loop=false;audio.volume=.9;audio.playsInline=true;
  let enabled=false,lastPlayed="";const key="lembergAnthemDailyEnabled";
  function setUi(on,message){enabled=!!on;button.setAttribute("aria-pressed",String(enabled));button.textContent=enabled?"Ⅱ Вимкнути гімн о 09:00":"🇺🇦 Увімкнути гімн о 09:00";status.textContent=message||(enabled?"Гімн заплановано щодня о 09:00 за київським часом.":"Щоденне відтворення вимкнене.");}
