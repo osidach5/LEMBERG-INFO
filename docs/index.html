@@ -156,6 +156,11 @@ body::before{opacity:.035!important}
  .card{padding:9px!important}
 }
 
+
+/* Надійне відображення годинника й астроблоку */
+.clock-top .astro-top{width:100%;max-width:none;box-sizing:border-box;margin-left:auto;margin-right:auto}
+.clock-top #time{display:block!important;color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:1px!important;min-height:1.15em}
+#midnightCountdown{display:block!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-variant-numeric:tabular-nums!important;min-height:1.15em}
 </style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <section id="losses" class="card losses wide" aria-label="Орієнтовне зведення втрат противника">
@@ -1477,6 +1482,30 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  const d=new Date();
  d.setDate(d.getDate()-1);
  el.textContent='Підсумок дня · '+new Intl.DateTimeFormat('uk-UA',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Kyiv'}).format(d);
+})();
+</script>
+
+<script>
+/* Незалежний таймер: працює навіть якщо інший віджет сторінки завершився з помилкою. */
+(function(){
+ function refreshClock(){
+  const now=new Date();
+  const time=document.getElementById('time');
+  const date=document.getElementById('date');
+  const countdown=document.getElementById('midnightCountdown');
+  if(time)time.textContent=new Intl.DateTimeFormat('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+  if(date)date.textContent=new Intl.DateTimeFormat('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  if(countdown){
+   const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,0);
+   let seconds=Math.max(0,Math.floor((midnight.getTime()-now.getTime())/1000));
+   const hours=Math.floor(seconds/3600);seconds%=3600;
+   const minutes=Math.floor(seconds/60);const secs=seconds%60;
+   countdown.textContent=[hours,minutes,secs].map(v=>String(v).padStart(2,'0')).join(':');
+  }
+ }
+ refreshClock();
+ window.setInterval(refreshClock,1000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshClock();});
 })();
 </script>
 </body></html>
