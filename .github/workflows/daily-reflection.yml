@@ -1,0 +1,62 @@
+name: Daily reflection from Ukrainian news
+
+on:
+  push:
+    paths:
+      - ".github/workflows/daily-reflection.yml"
+      - ".github/scripts/update-daily-reflection.py"
+  schedule:
+    # Check every hour; the script publishes only at 00:00 Kyiv time.
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-reflection
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Create daily reflection
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python .github/scripts/update-daily-reflection.py --output /tmp/daily-reflection.json
+          else
+            python .github/scripts/update-daily-reflection.py --output /tmp/daily-reflection.json --force
+          fi
+      - name: Publish shared JSON
+        run: |
+          if [ ! -f /tmp/daily-reflection.json ]; then
+            echo "No update needed at this hour."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/daily-reflection.json docs/daily-reflection.json
+            git add docs/daily-reflection.json
+            if git diff --cached --quiet; then
+              echo "Reflection is already current."
+              exit 0
+            fi
+            git commit -m "Update daily reflection from Ukrainian news"
+            if git push origin HEAD:main; then
+              echo "Daily reflection published."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Could not publish daily reflection after 5 attempts."
+          exit 1
