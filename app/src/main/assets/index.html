@@ -1469,18 +1469,54 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  if(!window.AndroidPower){setInterval(checkTime,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkTime();});window.addEventListener("focus",checkTime);}
 })();
 </script>
-<section id="yesterdayReflection" aria-label="Коротка думка про минулий день" style="margin:12px auto 4px;padding:9px 12px;max-width:900px;text-align:center;border:1px solid #ffd700;border-radius:12px;background:#0057b8;color:#fff;font-size:12px;line-height:1.45;box-shadow:0 3px 10px #020b2040">
+<section id="yesterdayReflection" aria-label="Думка про минулий день" style="margin:12px auto 4px;padding:9px 12px;max-width:900px;text-align:center;border:1px solid #ffd700;border-radius:12px;background:#0057b8;color:#fff;font-size:12px;line-height:1.45;box-shadow:0 3px 10px #020b2040">
  <div style="font-size:9px;font-weight:850;letter-spacing:.6px;color:#ffe3a6;margin-bottom:3px">🌙 ДУМКА ПРО МИНУЛИЙ ДЕНЬ</div>
- <div style="color:#fff">«Учора вже стало історією. Подякуй за досвід, відпусти зайве й збережи в серці все добре».</div>
+ <div id="yesterdayReflectionQuote" style="color:#fff">Завантажуємо думку дня…</div>
  <div id="yesterdayReflectionDate" style="margin-top:4px;font-size:9px;color:#dceeff"></div>
+ <div id="yesterdayReflectionTheme" style="margin-top:3px;font-size:8px;color:#dceeff">Авторська думка за загальними темами новин України</div>
 </section>
 <script>
 (function(){
- const el=document.getElementById('yesterdayReflectionDate');
- if(!el)return;
- const d=new Date();
- d.setDate(d.getDate()-1);
- el.textContent='Підсумок дня · '+new Intl.DateTimeFormat('uk-UA',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Kyiv'}).format(d);
+ const quoteEl=document.getElementById('yesterdayReflectionQuote');
+ const dateEl=document.getElementById('yesterdayReflectionDate');
+ const themeEl=document.getElementById('yesterdayReflectionTheme');
+ if(!quoteEl||!dateEl)return;
+ const url='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/daily-reflection.json';
+ async function loadDailyReflection(){
+  try{
+   const response=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!data||!data.quote||!data.date_uk)throw new Error('Invalid reflection data');
+   quoteEl.textContent='«'+data.quote+'»';
+   dateEl.textContent='Підсумок дня · '+data.date_uk;
+   if(themeEl)themeEl.textContent='Тема дня: '+(data.theme||'надія й стійкість')+' · за заголовками українських новин';
+  }catch(e){
+   quoteEl.textContent='«Не все залежить від нас, але щодня ми можемо обирати уважність, доброту й відповідальність».';
+   dateEl.textContent='Підсумок минулого дня';
+   if(themeEl)themeEl.textContent='Тимчасова думка · новинні джерела зараз недоступні';
+  }
+ }
+ function scheduleMidnightRefresh(){
+  const now=new Date();
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const values={};parts.forEach(p=>values[p.type]=p.value);
+  const dateKey=values.year+'-'+values.month+'-'+values.day;
+  const next=new Date(now.getTime()+60000);
+  let delay=60000;
+  for(let i=0;i<27*60;i++){
+   const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(next);
+   const v={};p.forEach(x=>v[x.type]=x.value);
+   if(v.year+'-'+v.month+'-'+v.day!==dateKey){delay=next.getTime()-now.getTime()+1000;break;}
+   next.setTime(next.getTime()+60000);
+  }
+  setTimeout(function(){loadDailyReflection();scheduleMidnightRefresh();},delay);
+ }
+ loadDailyReflection();
+ setInterval(loadDailyReflection,15*60*1000);
+ scheduleMidnightRefresh();
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)loadDailyReflection();});
+ window.addEventListener('focus',loadDailyReflection);
 })();
 </script>
 
