@@ -182,10 +182,24 @@ body::before{opacity:.035!important}
 #losses .losses-history-title{color:#f2e5bd!important}
 @media(max-width:640px){#losses .losses-infographic{grid-template-columns:1fr;gap:6px}#losses .losses-infographic-personnel{min-height:85px;padding:8px 10px}#losses .losses-infographic-item{grid-template-columns:34px minmax(0,1fr) auto;min-height:42px;padding:7px 8px}#losses .losses-infographic-icon{font-size:20px}#losses .losses-infographic-name{font-size:12px}#losses .losses-infographic-value{font-size:17px}}
 @media(min-width:900px){#losses .losses-infographic{gap:9px}#losses .losses-infographic-item{min-height:49px;padding:8px 12px}}
+
+/* Інфографіка втрат — оформлення за зразком Міноборони */
+#losses{background:#292719!important;border:1px solid #514a32!important;color:#f2e5bd!important}
+#losses .losses-infographic-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 2px;color:#f2e5bd}
+#losses .losses-infographic-header h2{margin:0;font-size:clamp(17px,2.4vw,25px);font-weight:850;line-height:1.25;color:#f2e5bd;letter-spacing:-.02em}
+#losses .losses-infographic-trident{flex:0 0 auto;display:grid;place-items:center;width:34px;height:40px;border:2px solid #f2e5bd;border-radius:5px 5px 12px 12px;color:#f2e5bd;font-size:23px;font-weight:900;line-height:1}
+#losses .losses-meta{color:#e5d8b6}
+#losses .losses-manual-note{background:#393729;border-color:#514a32;color:#e5d8b6!important}
+#losses .losses-infographic{margin-top:10px}
+#losses .losses-infographic-item{background:#393729;border:0}
+#losses .losses-infographic-personnel-value strong{color:#f2e5bd}
+#losses .losses-history-title{border-color:#514a32}
+#losses .losses-disclaimer,#losses .losses-source{color:#d9cfad!important}
+#losses .losses-source a{color:#f0783e!important}
 </style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <section id="losses" class="card losses wide" aria-label="Орієнтовне зведення втрат противника">
- <h2 class="losses-heading">🇺🇦 ЗВЕДЕННЯ</h2>
+ <div class="losses-infographic-header"><h2>Втрати ворога з 24 лютого 2022 року до <span id="lossesTitleDate">13 грудня 2026 року</span></h2><span class="losses-infographic-trident" aria-label="Герб України">♜</span></div>
  <div class="losses-meta">
   <p><strong>Джерело:</strong> Генеральний штаб ЗСУ; публікація через Міністерство оборони України</p>
   <p><strong>Період:</strong> з 24.02.2022 · <span id="lossesPeriodDate">дані станом на 13.12.2026</span></p>
