@@ -162,16 +162,26 @@ body::before{opacity:.035!important}
 .clock-top #time{display:block!important;color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:1px!important;min-height:1.15em}
 #midnightCountdown{display:block!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-variant-numeric:tabular-nums!important;min-height:1.15em}
 
-.losses-table-wrap{width:100%;overflow-x:auto;margin:10px 0;border:1px solid #ffffff30;border-radius:12px}
-.losses-table{width:100%;border-collapse:collapse;color:#f4f7ff;font-size:14px;line-height:1.4;background:#0b2048}
-.losses-table th,.losses-table td{padding:9px 10px;border-bottom:1px solid #ffffff24;text-align:left;vertical-align:middle}
-.losses-table thead th{background:#183b6b;color:#ffe0a0;font-weight:850;white-space:nowrap}
-.losses-table tbody th{font-weight:650;color:#f4f7ff}
-.losses-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
-.losses-table td:last-child{text-align:right;color:#ffd7a1;font-weight:750}
-.losses-table td:nth-child(2){text-align:right;font-weight:800}
-.losses-table tr:last-child th,.losses-table tr:last-child td{border-bottom:0}
-@media(max-width:520px){.losses-table{font-size:12px}.losses-table th,.losses-table td{padding:8px 7px}}
+
+/* Інфографіка втрат — оформлення за візуальним зразком МОУ */
+#losses.losses{background:#292718!important;color:#f2e5bd!important;border:1px solid #5a5138!important;}
+#losses .losses-heading{color:#f2e5bd!important;letter-spacing:.02em}
+#losses .losses-meta,#losses .losses-meta p,#losses .losses-disclaimer,#losses .losses-source{color:#d8cba6!important}
+#losses .losses-infographic{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:14px 0 18px;color:#f2e5bd}
+#losses .losses-infographic-column{display:flex;flex-direction:column;gap:7px;min-width:0}
+#losses .losses-infographic-personnel{min-height:100px;padding:10px 12px 12px;color:#f2e5bd}
+#losses .losses-infographic-personnel .losses-infographic-name{font-size:clamp(13px,1.5vw,18px);margin-bottom:10px}
+#losses .losses-infographic-personnel-value{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#losses .losses-infographic-personnel-value strong{font-size:clamp(28px,4.2vw,54px);font-weight:900;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#losses .losses-infographic-personnel-value em{font-size:clamp(13px,1.6vw,19px);font-style:normal;font-weight:850;color:#f0783e;white-space:nowrap}
+#losses .losses-infographic-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:45px;padding:7px 10px;border-radius:9px;background:#393729;color:#f2e5bd}
+#losses .losses-infographic-icon{font-size:22px;line-height:1;text-align:center;filter:grayscale(1) sepia(.45) brightness(1.35);opacity:.9}
+#losses .losses-infographic-name{font-size:clamp(11px,1.2vw,15px);line-height:1.2;color:#e5d8b6;overflow-wrap:anywhere}
+#losses .losses-infographic-value{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;font-size:clamp(15px,1.75vw,23px);font-weight:850;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:#f2e5bd}
+#losses .losses-infographic-value em{font-size:.72em;font-style:normal;color:#f0783e;font-weight:850}
+#losses .losses-history-title{color:#f2e5bd!important}
+@media(max-width:640px){#losses .losses-infographic{grid-template-columns:1fr;gap:6px}#losses .losses-infographic-personnel{min-height:85px;padding:8px 10px}#losses .losses-infographic-item{grid-template-columns:34px minmax(0,1fr) auto;min-height:42px;padding:7px 8px}#losses .losses-infographic-icon{font-size:20px}#losses .losses-infographic-name{font-size:12px}#losses .losses-infographic-value{font-size:17px}}
+@media(min-width:900px){#losses .losses-infographic{gap:9px}#losses .losses-infographic-item{min-height:49px;padding:8px 12px}}
 </style></head><body><button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Увімкнути повноекранний режим">⛶ На весь екран</button><section class="net-top" aria-label="Інтернет-з'єднання"><div class="net-cell"><span class="net-label">🌐 ІНТЕРНЕТ-ПРОВАЙДЕР</span><strong class="net-value" id="netProvider">Визначаємо…</strong></div><div class="net-cell"><span class="net-label">⚡ ШВИДКІСТЬ ЗАВАНТАЖЕННЯ</span><strong class="net-value" id="netSpeed">Вимірюємо…</strong></div><div class="net-bottom"><span class="net-hint" id="netInfo">Перевірка з'єднання</span><button class="net-refresh" id="netRefresh" type="button">⟳ Оновити</button></div></section>
 
 <section id="losses" class="card losses wide" aria-label="Орієнтовне зведення втрат противника">
@@ -182,27 +192,26 @@ body::before{opacity:.035!important}
 
   <p class="losses-manual-note">Усі показники автоматично завантажуються зі щоденного зведення Міноборони України; якщо звіт неповний, попередні цифри не замінюються.</p>
  </div>
- <div class="losses-table-wrap">
-  <table class="losses-table" aria-label="Загальні бойові втрати противника">
-   <thead><tr><th>Категорія</th><th>Усього</th><th>За добу</th></tr></thead>
-   <tbody>
-    <tr><th scope="row">Особовий склад</th><td id="loss-personnel">1 684 111</td><td id="loss-delta-personnel">+1 552</td></tr>
-    <tr><th scope="row">Танки</th><td id="loss-tanks">12 552</td><td id="loss-delta-tanks">—</td></tr>
-    <tr><th scope="row">Бойові броньовані машини</th><td id="loss-bbms">26 217</td><td id="loss-delta-bbms">+5</td></tr>
-    <tr><th scope="row">Спеціальна техніка</th><td id="loss-special_equipment">5 015</td><td id="loss-delta-special_equipment">—</td></tr>
-    <tr><th scope="row">Автомобільна техніка та автоцистерни</th><td id="loss-vehicles">189 246</td><td id="loss-delta-vehicles">+212</td></tr>
-    <tr><th scope="row">Наземні робототехнічні комплекси</th><td id="loss-ground_robots">3 357</td><td id="loss-delta-ground_robots">+3</td></tr>
-    <tr><th scope="row">Артилерійські системи</th><td id="loss-artillery">53 563</td><td id="loss-delta-artillery">+14</td></tr>
-    <tr><th scope="row">РСЗВ</th><td id="loss-mlrs">2 347</td><td id="loss-delta-mlrs">+1</td></tr>
-    <tr><th scope="row">Засоби ППО</th><td id="loss-air_defense">1 810</td><td id="loss-delta-air_defense">+2</td></tr>
-    <tr><th scope="row">Літаки</th><td id="loss-aircraft">457</td><td id="loss-delta-aircraft">—</td></tr>
-    <tr><th scope="row">Гелікоптери</th><td id="loss-helicopters">356</td><td id="loss-delta-helicopters">—</td></tr>
-    <tr><th scope="row">БПЛА оперативно-тактичного рівня</th><td id="loss-drones">642 147</td><td id="loss-delta-drones">+663</td></tr>
-    <tr><th scope="row">Крилаті ракети</th><td id="loss-cruise_missiles">5 360</td><td id="loss-delta-cruise_missiles">—</td></tr>
-    <tr><th scope="row">Кораблі / катери</th><td id="loss-ships">36</td><td id="loss-delta-ships">—</td></tr>
-    <tr><th scope="row">Підводні човни</th><td id="loss-submarines">2</td><td id="loss-delta-submarines">—</td></tr>
-   </tbody>
-  </table>
+ <div class="losses-infographic" role="group" aria-label="Інфографіка загальних бойових втрат противника">
+  <div class="losses-infographic-column losses-infographic-left">
+   <div class="losses-infographic-personnel"><div class="losses-infographic-name">Особовий склад</div><div class="losses-infographic-personnel-value"><strong id="loss-personnel">≈1 684 111</strong><em id="loss-delta-personnel">+1 552</em></div></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🛞</span><span class="losses-infographic-name">Танки</span><span class="losses-infographic-value" id="loss-tanks">12 552<em id="loss-delta-tanks"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🚙</span><span class="losses-infographic-name">ББМ</span><span class="losses-infographic-value" id="loss-bbms">26 217<em id="loss-delta-bbms">+5</em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">💥</span><span class="losses-infographic-name">Артилерія</span><span class="losses-infographic-value" id="loss-artillery">53 563<em id="loss-delta-artillery">+14</em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🚀</span><span class="losses-infographic-name">РСЗВ</span><span class="losses-infographic-value" id="loss-mlrs">2 347<em id="loss-delta-mlrs">+1</em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🛡️</span><span class="losses-infographic-name">ППО</span><span class="losses-infographic-value" id="loss-air_defense">1 810<em id="loss-delta-air_defense">+2</em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">✥</span><span class="losses-infographic-name">БПЛА</span><span class="losses-infographic-value" id="loss-drones">642 147<em id="loss-delta-drones">+663</em></span></div>
+  </div>
+  <div class="losses-infographic-column losses-infographic-right">
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">✈️</span><span class="losses-infographic-name">Військові літаки</span><span class="losses-infographic-value" id="loss-aircraft">457<em id="loss-delta-aircraft"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🚁</span><span class="losses-infographic-name">Гелікоптери</span><span class="losses-infographic-value" id="loss-helicopters">356<em id="loss-delta-helicopters"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">➤</span><span class="losses-infographic-name">Ракети</span><span class="losses-infographic-value" id="loss-cruise_missiles">5 360<em id="loss-delta-cruise_missiles"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🚢</span><span class="losses-infographic-name">Військові кораблі</span><span class="losses-infographic-value" id="loss-ships">36<em id="loss-delta-ships"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">⚓</span><span class="losses-infographic-name">Підводні човни</span><span class="losses-infographic-value" id="loss-submarines">2<em id="loss-delta-submarines"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🚚</span><span class="losses-infographic-name">Автомобілі</span><span class="losses-infographic-value" id="loss-vehicles">189 246<em id="loss-delta-vehicles">+212</em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">⚙️</span><span class="losses-infographic-name">Спецтехніка</span><span class="losses-infographic-value" id="loss-special_equipment">5 015<em id="loss-delta-special_equipment"></em></span></div>
+<div class="losses-infographic-item"><span class="losses-infographic-icon" aria-hidden="true">🤖</span><span class="losses-infographic-name">НРК</span><span class="losses-infographic-value" id="loss-ground_robots">3 357<em id="loss-delta-ground_robots">+3</em></span></div>
+  </div>
  </div>
  <h3 class="losses-history-title">ІСТОРІЯ ОНОВЛЕНЬ ОСОБОВОГО СКЛАДУ</h3>
  <div class="losses-history" id="lossesHistory"><div class="losses-history-row">13.12.2026 — 1 684 111 осіб</div></div>
@@ -1456,7 +1465,7 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
    const data=await response.json(),cats=data.categories||{},date=String(data.date||'');
    if(!/^\d{2}\.\d{2}\.\d{4}$/.test(date)||!Number.isSafeInteger(Number(data.personnel_total))||!Number.isSafeInteger(Number(data.daily_change))||Object.keys(fields).some(k=>!cats[k]||!Number.isSafeInteger(Number(cats[k].total))||!Number.isSafeInteger(Number(cats[k].delta))))throw Error('Зведення неповне; попередні цифри залишено.');
    const p=document.getElementById('loss-personnel');if(p)p.textContent='≈ '+fmt(data.personnel_total);
-   Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id),v=cats[key],delta=document.getElementById('loss-delta-'+key);if(el)el.textContent=fmt(v.total);if(delta)delta.textContent=Number(v.delta)>0?'+'+fmt(v.delta):'—';});const personnelDelta=document.getElementById('loss-delta-personnel');if(personnelDelta)personnelDelta.textContent='+'+fmt(data.daily_change);
+   Object.entries(fields).forEach(([key,id])=>{const el=document.getElementById(id),v=cats[key],delta=document.getElementById('loss-delta-'+key);if(el)el.textContent=fmt(v.total);if(delta)delta.textContent=Number(v.delta)>0?'+'+fmt(v.delta):'';});const personnelDelta=document.getElementById('loss-delta-personnel');if(personnelDelta)personnelDelta.textContent='+'+fmt(data.daily_change);
    if(dateLabel)dateLabel.textContent='дані станом на '+date;
    if(sourceLink&&data.source_url)sourceLink.href=data.source_url;
    if(historyBox){historyBox.replaceChildren();(data.history||[]).slice().reverse().forEach(e=>{if(!e||!/^\d{2}\.\d{2}\.\d{4}$/.test(String(e.date||'')))return;const row=document.createElement('div');row.className='losses-history-row';const b=document.createElement('b');b.textContent=e.date+' — ';row.append(b,document.createTextNode(fmt(e.personnel_total)+' осіб'));historyBox.append(row);});}
