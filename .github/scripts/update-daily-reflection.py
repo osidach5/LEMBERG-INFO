@@ -108,7 +108,14 @@ def main():
   theme=sorted(candidates)[int(hashlib.sha256(day.isoformat().encode()).hexdigest()[:8],16)%len(candidates)]
  else: theme="надія й стійкість"
  options=QUOTES[theme]
- quote=options[int(hashlib.sha256((day.isoformat()+"|"+theme).encode()).hexdigest()[:8],16)%len(options)]
+ choice=int(hashlib.sha256((day.isoformat()+"|"+theme).encode()).hexdigest()[:8],16)%len(options)
+ previous=None
+ try:
+  previous=json.loads(Path("docs/daily-reflection.json").read_text(encoding="utf-8")).get("quote")
+ except Exception: pass
+ quote=options[choice]
+ if len(options)>1 and quote==previous:
+  quote=options[(choice+1)%len(options)]
  result={"date":day.strftime("%Y-%m-%d"),"date_uk":day.strftime("%d.%m.%Y"),"quote":quote,"theme":theme,
          "news_items_checked":len(titles),"sources":used,"generated_at":now.isoformat(),
          "note":"Авторська думка за загальними темами заголовків українських новин; не є дослівною цитатою чи повним оглядом усіх подій."}
