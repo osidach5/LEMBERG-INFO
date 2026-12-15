@@ -6,8 +6,8 @@ on:
       - ".github/workflows/daily-reflection.yml"
       - ".github/scripts/update-daily-reflection.py"
   schedule:
-    # Check every hour; the script publishes only at 00:00 Kyiv time.
-    - cron: "0 * * * *"
+    # Run at Kyiv midnight in both winter (UTC+2) and summer (UTC+3).
+    - cron: "0 21,22 * * *"
   workflow_dispatch:
 
 permissions:
