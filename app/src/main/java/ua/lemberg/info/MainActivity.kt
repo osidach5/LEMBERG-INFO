@@ -194,6 +194,42 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun fetchDailyReflection() {
+            networkExecutor.execute {
+                var status = 0
+                var body = ""
+                var connection: HttpURLConnection? = null
+                try {
+                    val parsed = URL("https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/daily-reflection.json")
+                    require(parsed.protocol == "https" && parsed.host == "raw.githubusercontent.com") { "Недозволена адреса запиту" }
+                    connection = (parsed.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 15000
+                        readTimeout = 15000
+                        setRequestProperty("Accept", "application/json")
+                        setRequestProperty("Cache-Control", "no-cache")
+                        setRequestProperty("User-Agent", "LEMBERG-INFO Android")
+                    }
+                    status = connection.responseCode
+                    val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                    body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                } catch (e: Exception) {
+                    body = e.message ?: "Помилка завантаження думки дня"
+                } finally {
+                    connection?.disconnect()
+                }
+                val resultStatus = status
+                val resultBody = body
+                runOnUiThread {
+                    web.evaluateJavascript(
+                        "window.onDailyReflectionResponse && window.onDailyReflectionResponse($resultStatus, ${JSONObject.quote(resultBody)})",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun fetchPower(url: String) {
             networkExecutor.execute {
                 var status = 0
