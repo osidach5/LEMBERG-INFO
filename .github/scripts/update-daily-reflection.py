@@ -89,8 +89,8 @@ def get_items(url, day):
 def main():
  p=argparse.ArgumentParser(); p.add_argument("--output",required=True); p.add_argument("--force",action="store_true"); a=p.parse_args()
  now=datetime.now(KYIV)
- if not a.force and now.hour!=0:
-  print("Not Kyiv midnight; skipping scheduled run."); return
+ # GitHub Actions may start scheduled jobs later than their nominal cron time.
+ # Always publish the previous completed Kyiv calendar day; do not skip based on hour.
  day=now.date()-timedelta(days=1)
  titles=[]; used=[]
  for name,url in FEEDS:
