@@ -1521,19 +1521,31 @@ loadWeather();loadPower();loadAlerts();setInterval(()=>{if(powerSoundEnabled)loa
  const themeEl=document.getElementById('yesterdayReflectionTheme');
  if(!quoteEl||!dateEl)return;
  const url='https://raw.githubusercontent.com/osidach5/LEMBERG-INFO/main/docs/daily-reflection.json';
- async function loadDailyReflection(){
+ window.onDailyReflectionResponse=function(status,body){
   try{
-   const response=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
+   if(status<200||status>=300)throw new Error('HTTP '+status);
+   const data=JSON.parse(body);
    if(!data||!data.quote||!data.date_uk)throw new Error('Invalid reflection data');
    quoteEl.textContent='«'+data.quote+'»';
    dateEl.textContent='Підсумок дня · '+data.date_uk;
    if(themeEl)themeEl.textContent='Тема дня: '+(data.theme||'надія й стійкість')+' · за заголовками українських новин';
   }catch(e){
-   quoteEl.textContent='«Не все залежить від нас, але щодня ми можемо обирати уважність, доброту й відповідальність».';
-   dateEl.textContent='Підсумок минулого дня';
-   if(themeEl)themeEl.textContent='Тимчасова думка · новинні джерела зараз недоступні';
+   quoteEl.textContent='Не вдалося завантажити думку дня.';
+   dateEl.textContent='Перевірте підключення до інтернету';
+   if(themeEl)themeEl.textContent='Помилка завантаження спільного файлу';
+  }
+ };
+ async function loadDailyReflection(){
+  if(window.AndroidPower&&typeof window.AndroidPower.fetchDailyReflection==='function'){
+   window.AndroidPower.fetchDailyReflection();
+   return;
+  }
+  try{
+   const response=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   window.onDailyReflectionResponse(response.status,await response.text());
+  }catch(e){
+   window.onDailyReflectionResponse(0,'');
   }
  }
  function scheduleMidnightRefresh(){
