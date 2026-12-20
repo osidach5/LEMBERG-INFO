@@ -496,18 +496,15 @@ const calendarDayDetails={
   'Календар ПЦУ: Зачаття праведною Анною Пресвятої Богородиці; пророчиця Анна, мати пророка Самуїла; святитель Софроній, архієпископ Кіпрський; преподобний Стефан Новосвященний; ікона Божої Матері «Несподівана радість».',
   'Піст: Різдвяний (Пилипів) піст.',
   'Міжнародний день боротьби з корупцією (ООН).',
-  'Іменини: Анна, Софрон, Степан.'
  ],
  '12-10':[
   'Календар ПЦУ: мученики Мина, Єрмоген та Євграф Олександрійські; святитель Іоасаф (Горленко), єпископ Білгородський; мученик Гемел Пафлагонський; преподобний Фома; благовірні Іоан, Стефан та преподобна Ангеліна Сербські.',
   'Піст: Різдвяний (Пилипів) піст.',
   'Міжнародний день прав людини (ООН).',
-  'Іменини: Мина, Єрмоген, Євграф, Іоасаф, Фома, Іоан, Стефан, Ангеліна.'
  ],
  '12-11':[
   'Календар ПЦУ: преподобний Даніїл Стовпник; преподобний Никон Сухий, Києво-Печерський; мученик Миракс Єгипетський; мученики Акепсій та Аіфал.',
   'Піст: Різдвяний (Пилипів) піст.',
-  'Іменини: Данило, Никон.'
  ],
 
  '12-12':[
@@ -645,6 +642,41 @@ async function refreshWorldObservances(){
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  await Promise.all([loadWorldObservances(iso(today)),loadWorldObservances(iso(tomorrow)),loadBirths(iso(today)),loadBirths(iso(tomorrow))]);
 }
+const nameDays2026={
+ '12-02':['Андрій','Іван','Олексій','Панас','Степан'],
+ '12-03':['Іван','Федір'],
+ '12-04':['Варвара','Іван','Уляна'],
+ '12-05':['Захар','Сава'],
+ '12-06':['Микола'],
+ '12-07':['Іван','Павло'],
+ '12-08':['Анфіса'],
+ '12-09':['Анна','Софрон','Степан'],
+ '12-10':['Ангеліна','Іван','Степан'],
+ '12-11':['Данило','Лука'],
+ '12-12':['Олександр'],
+ '12-13':['Арсен','Євген'],
+ '12-15':['Павло','Степан'],
+ '12-17':['Данило','Степан'],
+ '12-18':['Зоя','Марк','Михайло'],
+ '12-19':['Григорій','Ілля','Тимофій'],
+ '12-20':['Данило','Ігнатій (Гнат)','Філогоній'],
+ '12-21':['Петро','Уляна','Фемістоклей','Філарет'],
+ '12-22':['Анастасія'],
+ '12-23':['Павло'],
+ '12-24':['Клавдія','Микола'],
+ '12-26':['Костянтин','Юхим'],
+ '12-27':['Давид','Йосип','Степан','Федір','Яків'],
+ '12-28':['Агата','Домна','Петро','Юхим'],
+ '12-29':['Іван','Марк'],
+ '12-31':['Меланія','Петро']
+};
+function getNameDays(date){
+ if(date.getFullYear()!==2026)return [];
+ const key=String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+ const names=nameDays2026[key];
+ return names&&names.length?['🎉 Іменини за календарем ПЦУ: '+names.join(', ')]:[];
+}
+
 const apiHolidayByDate={};
 function updateHoliday(){
  const today=new Date();
@@ -658,7 +690,7 @@ function updateHoliday(){
  const births=birthsByDate[iso]||[];
  entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
  const details=[...(calendarDayDetails[key]||[]),...getPcuAnnualDetails(today)];
- entries.push(...details);
+ entries.push(...getNameDays(today),...details);
  if(!details.length)entries.push('Щоденна пам’ять святих і богослужбові читання: див. офіційний місяцеслов ПЦУ за посиланням https://www.pomisna.info/wp-content/uploads/2026/02/kalendar_2026.pdf');
  $('holiday').textContent='СЬОГОДНІ · '+today.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
@@ -676,7 +708,7 @@ function updateTomorrowHoliday(){
  const births=birthsByDate[iso]||[];
  entries.push(births.length?'🎂 Хто народився цього дня: '+births.join('; '):'🎂 Хто народився цього дня: завантажуємо відомості…');
  const details=[...(calendarDayDetails[key]||[]),...getPcuAnnualDetails(tomorrow)];
- entries.push(...details);
+ entries.push(...getNameDays(tomorrow),...details);
  if(!details.length)entries.push('Церковний календар ПЦУ: дані для цього дня ще доповнюються.');
  $('tomorrowHoliday').textContent='ЗАВТРА · '+tomorrow.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'\n'+entries.map(x=>'• '+x).join('\n');
 }
