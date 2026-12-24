@@ -1,39 +1,39 @@
 {
-  "date": "23.12.2026",
-  "personnel_total": 1702011,
-  "daily_change": 1538,
+  "date": "24.12.2026",
+  "personnel_total": 1703459,
+  "daily_change": 1448,
   "categories": {
     "personnel": {
-      "total": 1702011,
-      "delta": 1538
+      "total": 1703459,
+      "delta": 1448
     },
     "tanks": {
-      "total": 12577,
-      "delta": 1
+      "total": 12610,
+      "delta": 33
     },
     "bbms": {
-      "total": 26474,
-      "delta": 20
+      "total": 26526,
+      "delta": 52
     },
     "special_equipment": {
       "total": 5058,
-      "delta": 2
+      "delta": 0
     },
     "vehicles": {
-      "total": 193282,
-      "delta": 320
+      "total": 193446,
+      "delta": 164
     },
     "ground_robots": {
-      "total": 3417,
-      "delta": 2
+      "total": 3420,
+      "delta": 3
     },
     "artillery": {
-      "total": 53885,
-      "delta": 41
+      "total": 53902,
+      "delta": 17
     },
     "mlrs": {
       "total": 2363,
-      "delta": 1
+      "delta": 0
     },
     "air_defense": {
       "total": 1822,
@@ -48,12 +48,12 @@
       "delta": 0
     },
     "drones": {
-      "total": 652980,
-      "delta": 1696
+      "total": 653970,
+      "delta": 990
     },
     "cruise_missiles": {
-      "total": 5360,
-      "delta": 0
+      "total": 5397,
+      "delta": 37
     },
     "ships": {
       "total": 36,
@@ -65,44 +65,44 @@
     }
   },
   "source": "Міністерство оборони України (дані Генерального штабу ЗСУ)",
-  "source_url": "https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-23-2026",
+  "source_url": "https://mod.gov.ua/en/news/total-russian-combat-losses-in-ukraine-as-of-december-24-2026",
   "history": [
     {
-      "date": "23.12.2026",
-      "personnel_total": 1702011,
-      "daily_change": 1538,
+      "date": "24.12.2026",
+      "personnel_total": 1703459,
+      "daily_change": 1448,
       "categories": {
         "personnel": {
-          "total": 1702011,
-          "delta": 1538
+          "total": 1703459,
+          "delta": 1448
         },
         "tanks": {
-          "total": 12577,
-          "delta": 1
+          "total": 12610,
+          "delta": 33
         },
         "bbms": {
-          "total": 26474,
-          "delta": 20
+          "total": 26526,
+          "delta": 52
         },
         "special_equipment": {
           "total": 5058,
-          "delta": 2
+          "delta": 0
         },
         "vehicles": {
-          "total": 193282,
-          "delta": 320
+          "total": 193446,
+          "delta": 164
         },
         "ground_robots": {
-          "total": 3417,
-          "delta": 2
+          "total": 3420,
+          "delta": 3
         },
         "artillery": {
-          "total": 53885,
-          "delta": 41
+          "total": 53902,
+          "delta": 17
         },
         "mlrs": {
           "total": 2363,
-          "delta": 1
+          "delta": 0
         },
         "air_defense": {
           "total": 1822,
@@ -117,12 +117,12 @@
           "delta": 0
         },
         "drones": {
-          "total": 652980,
-          "delta": 1696
+          "total": 653970,
+          "delta": 990
         },
         "cruise_missiles": {
-          "total": 5360,
-          "delta": 0
+          "total": 5397,
+          "delta": 37
         },
         "ships": {
           "total": 36,
